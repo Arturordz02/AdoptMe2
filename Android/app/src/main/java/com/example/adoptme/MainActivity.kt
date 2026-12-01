@@ -181,9 +181,11 @@ class MainActivity : ComponentActivity() {
                     var recargarSolicitudesTrigger by remember { mutableStateOf(0) }
                     val procesandoSolicitudIds = remember { mutableStateListOf<Int>() }
 
-                    LaunchedEffect(recargarCatalogoTrigger) {
+                    val recargarCatalogoSuspend: suspend (Boolean) -> Boolean = { silencioso ->
                         try {
-                            cargandoCatalogo = true
+                            if (!silencioso && mascotas.isEmpty()) {
+                                cargandoCatalogo = true
+                            }
                             errorCatalogo = null
                             val mascotasRemotas = RetrofitClient.mascotasApi.obtenerMascotas().map { it.toPet() }
 
@@ -214,64 +216,68 @@ class MainActivity : ComponentActivity() {
                                     }
                                 )
                             }
-
+                            true
                         } catch (e: Exception) {
                             cargandoCatalogo = false
-                            errorCatalogo = e.localizedMessage ?: "Error al conectar con el servidor"
-                            Log.e(
-                                "ADOPTME_RETROFIT",
-                                "Error consultando Neon",
-                                e
-                            )
+                            if (!silencioso || mascotas.isEmpty()) {
+                                errorCatalogo = e.localizedMessage ?: "Error al conectar con el servidor"
+                            }
+                            Log.e("ADOPTME_RETROFIT", "Error consultando Neon", e)
+                            false
                         }
                     }
 
-                    // Sincronización real de solicitudes de adopción con el backend ASP.NET Core y Neon
-                    LaunchedEffect(correoSesionActiva, rolUsuario, recargarSolicitudesTrigger) {
-                        if (correoSesionActiva.isNotBlank()) {
-                            if (rolUsuario == "Admin") {
+                    val recargarSolicitudesSuspend: suspend (Boolean) -> Boolean = { silencioso ->
+                        if (correoSesionActiva.isBlank()) {
+                            false
+                        } else when (rolUsuario) {
+                            "Admin", "Administrador" -> {
                                 try {
                                     val respuesta = RetrofitClient.solicitudesApi.obtenerSolicitudesAdmin()
                                     if (respuesta.isSuccessful && respuesta.body() != null) {
                                         val remotas = respuesta.body()!!.map { it.toDomain() }
                                         solicitudesAdopcion.clear()
                                         solicitudesAdopcion.addAll(remotas.distinctBy { it.id })
-                                        Log.d(
-                                            "ADOPTME_SOLICITUDES",
-                                            "Consulta exitosa como Admin. Solicitudes reales recibidas: ${remotas.size}"
-                                        )
+                                        true
                                     } else {
-                                        val errorMsg = when (respuesta.code()) {
-                                            401 -> "Sesión expirada o no autorizada."
-                                            403 -> "Acceso denegado: se requieren permisos de Administrador."
-                                            else -> "Error en el servidor al obtener solicitudes (${respuesta.code()})."
+                                        if (!silencioso) {
+                                            val errorMsg = when (respuesta.code()) {
+                                                401 -> "Sesión expirada o no autorizada."
+                                                403 -> "Acceso denegado: se requieren permisos de Administrador."
+                                                else -> "Error en el servidor al obtener solicitudes (${respuesta.code()})."
+                                            }
+                                            Toast.makeText(applicationContext, errorMsg, Toast.LENGTH_LONG).show()
                                         }
-                                        Log.w("ADOPTME_SOLICITUDES", errorMsg)
-                                        Toast.makeText(applicationContext, errorMsg, Toast.LENGTH_LONG).show()
+                                        false
                                     }
                                 } catch (e: Exception) {
                                     Log.e("ADOPTME_SOLICITUDES", "Error de red consultando solicitudes admin", e)
-                                    Toast.makeText(applicationContext, "Error de conexión al cargar solicitudes del servidor.", Toast.LENGTH_LONG).show()
+                                    if (!silencioso) {
+                                        Toast.makeText(applicationContext, "Error de conexión al cargar solicitudes del servidor.", Toast.LENGTH_LONG).show()
+                                    }
+                                    false
                                 }
-                            } else if (rolUsuario == "Adoptante") {
+                            }
+                            "Adoptante" -> {
                                 try {
                                     val respuesta = RetrofitClient.solicitudesApi.obtenerMisSolicitudes()
                                     if (respuesta.isSuccessful && respuesta.body() != null) {
                                         val remotas = respuesta.body()!!.map { it.toDomain() }
                                         solicitudesAdopcion.clear()
                                         solicitudesAdopcion.addAll(remotas.distinctBy { it.id })
-                                        Log.d(
-                                            "ADOPTME_SOLICITUDES",
-                                            "Mis solicitudes reales recibidas: ${remotas.size}"
-                                        )
+                                        true
                                     } else {
-                                        Log.w("ADOPTME_SOLICITUDES", "Código al consultar mis solicitudes: ${respuesta.code()}")
+                                        false
                                     }
                                 } catch (e: Exception) {
                                     Log.e("ADOPTME_SOLICITUDES", "Error al consultar mis solicitudes", e)
+                                    false
                                 }
-                            } else if (rolUsuario == "Centro") {
-                                cargandoSolicitudesCentro = true
+                            }
+                            "Centro" -> {
+                                if (!silencioso && solicitudesAdopcion.isEmpty()) {
+                                    cargandoSolicitudesCentro = true
+                                }
                                 errorSolicitudesCentro = null
                                 try {
                                     val respuesta = RetrofitClient.solicitudesApi.obtenerSolicitudesCentro()
@@ -279,17 +285,34 @@ class MainActivity : ComponentActivity() {
                                         val remotas = respuesta.body()!!.map { it.toDomain() }
                                         solicitudesAdopcion.clear()
                                         solicitudesAdopcion.addAll(remotas.distinctBy { it.id })
+                                        true
                                     } else {
-                                        errorSolicitudesCentro = resolverMensajeErrorSolicitudCentro(respuesta.code())
+                                        if (!silencioso || solicitudesAdopcion.isEmpty()) {
+                                            errorSolicitudesCentro = resolverMensajeErrorSolicitudCentro(respuesta.code())
+                                        }
+                                        false
                                     }
                                 } catch (e: Exception) {
                                     Log.e("ADOPTME_SOLICITUDES", "Error al consultar solicitudes del centro", e)
-                                    errorSolicitudesCentro = "No se pudo conectar con el servidor para cargar tus solicitudes."
+                                    if (!silencioso || solicitudesAdopcion.isEmpty()) {
+                                        errorSolicitudesCentro = "No se pudo conectar con el servidor para cargar tus solicitudes."
+                                    }
+                                    false
                                 } finally {
                                     cargandoSolicitudesCentro = false
                                 }
                             }
+                            else -> false
                         }
+                    }
+
+                    LaunchedEffect(recargarCatalogoTrigger) {
+                        recargarCatalogoSuspend(false)
+                    }
+
+                    // Sincronización real de solicitudes de adopción con el backend ASP.NET Core y Neon
+                    LaunchedEffect(correoSesionActiva, rolUsuario, recargarSolicitudesTrigger) {
+                        recargarSolicitudesSuspend(false)
                     }
 
                     // Sincronizar publicaciones y favoritos del usuario autenticado en cuanto inicia sesión
@@ -1101,7 +1124,9 @@ class MainActivity : ComponentActivity() {
                                 publicaciones = mascotasPublicadas,
                                 ponerEnRevision = manejarPonerEnRevision,
                                 cambiarEstado = manejarCambiarEstadoMascota,
-                                eliminarMascota = manejarEliminarMascotaAdmin
+                                eliminarMascota = manejarEliminarMascotaAdmin,
+                                onActualizarSolicitudes = { recargarSolicitudesSuspend(true) },
+                                onActualizarCatalogo = { recargarCatalogoSuspend(true) }
                             )
                         }
 
@@ -1165,7 +1190,8 @@ class MainActivity : ComponentActivity() {
                                     volver = { mostrarMisPublicacionesCentro = false },
                                     eliminar = manejarEliminarMascotaAdmin,
                                     correoActual = correoSesionActiva,
-                                    esModoSoloLectura = esSuspendido
+                                    esModoSoloLectura = esSuspendido,
+                                    onActualizar = { recargarCatalogoSuspend(true) }
                                 )
                             } else if (mostrarSolicitudesCentro) {
                                 val idCentroReal = idCentroActivo ?: idCentroSeleccionado
@@ -1181,6 +1207,7 @@ class MainActivity : ComponentActivity() {
                                     mensajeEvento = mensajeEventoSolicitudesCentro,
                                     onConsumirMensajeEvento = { mensajeEventoSolicitudesCentro = null },
                                     onRecargar = { recargarSolicitudesTrigger++ },
+                                    onActualizar = { recargarSolicitudesSuspend(true) },
                                     onAprobar = { solicitud ->
                                         if (procesandoSolicitudCentroId == null) {
                                             procesandoSolicitudCentroId = solicitud.id
@@ -1293,6 +1320,12 @@ class MainActivity : ComponentActivity() {
                                         estadoCentroActivo = "Pendiente"
                                     },
                                     mascotasTotales = mascotas,
+                                    onActualizarDatos = {
+                                        val okCentro = miCentroViewModel.refrescarMiCentroSuspend(silencioso = true)
+                                        val okCat = recargarCatalogoSuspend(true)
+                                        val okSol = recargarSolicitudesSuspend(true)
+                                        okCentro && okCat && okSol
+                                    },
                                     viewModel = miCentroViewModel
                                 )
                             } else {
@@ -1387,6 +1420,8 @@ class MainActivity : ComponentActivity() {
                                 cargandoCatalogo = cargandoCatalogo,
                                 errorCatalogo = errorCatalogo,
                                 reintentarCargaCatalogo = { recargarCatalogoTrigger++ },
+                                onActualizarCatalogo = { recargarCatalogoSuspend(true) },
+                                onActualizarSolicitudes = { recargarSolicitudesSuspend(true) },
                                 mascotasVisitadas = mascotasVisitadas,
                                 catalogoDataStore = catalogoDataStore
                             )

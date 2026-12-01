@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -56,6 +58,7 @@ fun BandejaConversacionesAdoptante(
     conversaciones: List<ConversacionAdoptante>,
     alAbrirConversacion: (idCentro: Int, nombreCentro: String, correoCentro: String) -> Unit,
     alExplorarCentros: () -> Unit,
+    onActualizar: suspend () -> Boolean = { true },
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -79,11 +82,17 @@ fun BandejaConversacionesAdoptante(
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
         )
 
+        ContenedorActualizacionDeslizante(
+            onActualizar = onActualizar,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
         if (conversaciones.isEmpty()) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
                 contentAlignment = Alignment.Center
             ) {
                 Card(
@@ -137,9 +146,7 @@ fun BandejaConversacionesAdoptante(
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 80.dp)
             ) {
@@ -232,6 +239,7 @@ fun BandejaConversacionesAdoptante(
                     }
                 }
             }
+        }
         }
     }
 }

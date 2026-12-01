@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.adoptme.R
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.DialogoExplicacionUbicacion
 import com.example.adoptme.components.DialogoTestCompatibilidad
 import com.example.adoptme.components.TarjetaMascota
@@ -434,6 +435,7 @@ fun PantallaInicio(
     cargando: Boolean = false,
     errorConexion: String? = null,
     reintentarCarga: (() -> Unit)? = null,
+    onActualizarCatalogo: suspend () -> Boolean = { true },
     abrirMapa: () -> Unit = {}
 ) {
     val contexto = LocalContext.current
@@ -647,7 +649,11 @@ fun PantallaInicio(
             }
         }
 
-        // Desplazamiento vertical fluido
+        // Desplazamiento vertical fluido con actualización por deslizamiento
+        ContenedorActualizacionDeslizante(
+            onActualizar = onActualizarCatalogo,
+            modifier = Modifier.fillMaxSize()
+        ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 88.dp),
@@ -1447,6 +1453,7 @@ fun PantallaInicio(
                     )
                 }
             }
+        }
         }
 
         if (mostrarTestCompatibilidad) {

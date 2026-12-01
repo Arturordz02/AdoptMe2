@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.adoptme.R
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.InsigniaEstado
 import com.example.adoptme.model.Pet
 import com.example.adoptme.ui.theme.AdoptCardWhite
@@ -80,6 +81,7 @@ fun MisPublicacionesScreen(
     editar: ((Pet, (Boolean) -> Unit) -> Unit)? = null,
     correoActual: String = "",
     esModoSoloLectura: Boolean = false,
+    onActualizar: suspend () -> Boolean = { true },
     modifier: Modifier = Modifier
 ) {
     val publicacionesPropias = remember(publicaciones, correoActual) {
@@ -205,7 +207,18 @@ fun MisPublicacionesScreen(
             }
         }
 
+        ContenedorActualizacionDeslizante(
+            onActualizar = onActualizar,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
         if (publicacionesPropias.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -233,6 +246,7 @@ fun MisPublicacionesScreen(
                         color = AdoptTextSecondary
                     )
                 }
+            }
             }
         } else {
             LazyColumn(
@@ -402,6 +416,7 @@ fun MisPublicacionesScreen(
                     }
                 }
             }
+        }
         }
     }
 

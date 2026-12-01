@@ -36,20 +36,32 @@ class MiCentroViewModel : ViewModel() {
     fun cargarMiCentro() {
         _uiState.value = MiCentroUiState.Cargando
         viewModelScope.launch {
-            try {
-                val respuesta = RetrofitClient.centrosApi.obtenerMiCentro()
-                if (respuesta.isSuccessful && respuesta.body() != null) {
-                    val centro = respuesta.body()!!
-                    _uiState.value = MiCentroUiState.Exito(centro)
-                    // Sincronizar en Preferencias
-                    RetrofitClient.preferencias?.actualizarEstadoCentro(centro.estado, centro.activo)
-                    RetrofitClient.preferencias?.actualizarCentroId(centro.id)
+            refrescarMiCentroSuspend(silencioso = false)
+        }
+    }
 
-                    // Si está suspendido, verificar automáticamente si tiene apelación en trámite
-                    if (!centro.activo && !centro.motivoSuspension.isNullOrBlank()) {
-                        consultarApelacionPendiente()
-                    }
-                } else {
+    /**
+     * Recarga el perfil del centro conservando datos previos si ya existen.
+     */
+    suspend fun refrescarMiCentroSuspend(silencioso: Boolean = true): Boolean {
+        val teniaExito = _uiState.value is MiCentroUiState.Exito
+        if (!silencioso && !teniaExito) {
+            _uiState.value = MiCentroUiState.Cargando
+        }
+        return try {
+            val respuesta = RetrofitClient.centrosApi.obtenerMiCentro()
+            if (respuesta.isSuccessful && respuesta.body() != null) {
+                val centro = respuesta.body()!!
+                _uiState.value = MiCentroUiState.Exito(centro)
+                RetrofitClient.preferencias?.actualizarEstadoCentro(centro.estado, centro.activo)
+                RetrofitClient.preferencias?.actualizarCentroId(centro.id)
+
+                if (!centro.activo && !centro.motivoSuspension.isNullOrBlank()) {
+                    consultarApelacionPendiente()
+                }
+                true
+            } else {
+                if (!silencioso || !teniaExito) {
                     val codigo = respuesta.code()
                     val cuerpoError = respuesta.errorBody()?.string()
                     var mensaje = "No se pudo obtener el perfil de tu centro."
@@ -73,11 +85,18 @@ class MiCentroViewModel : ViewModel() {
 
                     _uiState.value = MiCentroUiState.Error(mensaje, codigoHttp = codigo, estado = estado)
                 }
-            } catch (e: IOException) {
+                false
+            }
+        } catch (e: IOException) {
+            if (!silencioso || !teniaExito) {
                 _uiState.value = MiCentroUiState.Error(RetrofitClient.resolverMensajeErrorServidor(e))
-            } catch (e: Exception) {
+            }
+            false
+        } catch (e: Exception) {
+            if (!silencioso || !teniaExito) {
                 _uiState.value = MiCentroUiState.Error(e.localizedMessage ?: "Error al cargar información del centro.")
             }
+            false
         }
     }
 

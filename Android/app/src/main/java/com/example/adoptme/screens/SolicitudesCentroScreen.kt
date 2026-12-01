@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.adoptme.R
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.ImagenMascotaRemota
 import com.example.adoptme.components.InsigniaEstado
 import com.example.adoptme.model.ActualizarEstadoSolicitudRequestDto
@@ -151,6 +153,7 @@ fun SolicitudesCentroScreen(
     mensajeEvento: String?,
     onConsumirMensajeEvento: () -> Unit,
     onRecargar: () -> Unit,
+    onActualizar: suspend () -> Boolean = { true },
     onAprobar: (AdoptionRequest) -> Unit,
     onRechazar: (AdoptionRequest, String) -> Unit,
     volver: () -> Unit,
@@ -413,7 +416,13 @@ fun SolicitudesCentroScreen(
                 }
             }
 
-            // Contenido principal
+            // Contenido principal con actualización por deslizamiento
+            ContenedorActualizacionDeslizante(
+                onActualizar = onActualizar,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
             when {
                 cargando && solicitudes.isEmpty() -> {
                     Box(
@@ -539,6 +548,7 @@ fun SolicitudesCentroScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

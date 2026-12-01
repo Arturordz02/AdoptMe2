@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.example.adoptme.R
 import com.example.adoptme.api.ActualizarPerfilRequest
 import com.example.adoptme.api.RetrofitClient
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.InsigniaEstado
 import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.preferences.Preferencias
@@ -80,6 +81,7 @@ fun PantallaPerfil(
     publicarMascota: () -> Unit = {},
     abrirConsumoResponsable: () -> Unit = {},
     abrirPreferencias: () -> Unit = {},
+    onActualizarSolicitudes: suspend () -> Boolean = { true },
     cerrarSesion: () -> Unit = {},
     guardarPerfil: (nombre: String, correo: String, telefono: String) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
@@ -130,8 +132,12 @@ fun PantallaPerfil(
         mutableStateOf<String?>(null)
     }
 
+    ContenedorActualizacionDeslizante(
+        onActualizar = onActualizarSolicitudes,
+        modifier = modifier.fillMaxSize()
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -897,6 +903,7 @@ fun PantallaPerfil(
         Spacer(
             modifier = Modifier.height(20.dp)
         )
+    }
     }
 
     if (mostrarDialogoTerminos) {

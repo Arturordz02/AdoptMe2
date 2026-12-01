@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.example.adoptme.R
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.model.CentroAdopcion
 import com.example.adoptme.model.CentroPublicoDto
 import com.example.adoptme.model.toCentroAdopcion
@@ -112,12 +113,16 @@ fun CentrosScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
+        ContenedorActualizacionDeslizante(
+            onActualizar = { viewModel.refrescarSuspend() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
         when (val state = uiState) {
             is CentrosUiState.Cargando -> {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -133,9 +138,7 @@ fun CentrosScreen(
             }
             is CentrosUiState.Error -> {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Card(
@@ -176,9 +179,7 @@ fun CentrosScreen(
             is CentrosUiState.Exito -> {
                 if (state.centros.isEmpty()) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         Card(
@@ -215,9 +216,7 @@ fun CentrosScreen(
                     }
                 } else {
                     LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(vertical = 4.dp)
                     ) {
@@ -242,6 +241,7 @@ fun CentrosScreen(
                     }
                 }
             }
+        }
         }
     }
 

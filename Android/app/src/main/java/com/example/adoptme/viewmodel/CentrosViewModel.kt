@@ -60,4 +60,34 @@ class CentrosViewModel : ViewModel() {
     fun reintentar() {
         cargarCentros(ultimoDistrito, ultimoQuery)
     }
+
+    /**
+     * Recarga los centros conservando el contenido actual mientras dura la petición.
+     */
+    suspend fun refrescarSuspend(): Boolean {
+        val teniaContenido = _uiState.value is CentrosUiState.Exito
+        if (!teniaContenido) {
+            _uiState.value = CentrosUiState.Cargando
+        }
+        return try {
+            val resultado = RetrofitClient.centrosApi.obtenerCentros(ultimoDistrito, ultimoQuery)
+            _uiState.value = CentrosUiState.Exito(resultado)
+            true
+        } catch (e: IOException) {
+            if (!teniaContenido) {
+                _uiState.value = CentrosUiState.Error(RetrofitClient.resolverMensajeErrorServidor(e))
+            }
+            false
+        } catch (e: retrofit2.HttpException) {
+            if (!teniaContenido) {
+                _uiState.value = CentrosUiState.Error("Error al consultar los centros de adopción (${e.code()}).")
+            }
+            false
+        } catch (e: Exception) {
+            if (!teniaContenido) {
+                _uiState.value = CentrosUiState.Error(e.localizedMessage ?: "Ocurrió un error inesperado.")
+            }
+            false
+        }
+    }
 }

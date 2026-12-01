@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.example.adoptme.R
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.DialogoExplicacionUbicacion
 import com.example.adoptme.components.DialogoSelectorMapa
 import com.example.adoptme.model.ActualizarMiCentroRequest
@@ -112,6 +113,7 @@ fun PantallaCentro(
     cantidadSolicitudesPendientes: Int = 0,
     onVerEstadoPendiente: () -> Unit = {},
     mascotasTotales: List<Pet> = emptyList(),
+    onActualizarDatos: (suspend () -> Boolean)? = null,
     viewModel: MiCentroViewModel = remember { MiCentroViewModel() },
     modifier: Modifier = Modifier
 ) {
@@ -269,6 +271,10 @@ fun PantallaCentro(
                     val mascotasDisponibles = mascotasDelCentro.count { it.status.equals("Disponible", ignoreCase = true) }
                     val totalNoLeidosCentro = conversacionesFiltradas.sumOf { it.mensajesNoLeidos }
 
+                    ContenedorActualizacionDeslizante(
+                        onActualizar = onActualizarDatos ?: { viewModel.refrescarMiCentroSuspend(silencioso = true) },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -815,6 +821,7 @@ fun PantallaCentro(
                                 }
                             }
                         }
+                    }
                     }
 
                     // DIÁLOGO DE EDICIÓN CON EVALUACIÓN DE CAMBIOS SENSIBLES

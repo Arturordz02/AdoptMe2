@@ -95,6 +95,8 @@ fun PantallaPrincipalAdoptante(
     cargandoCatalogo: Boolean = false,
     errorCatalogo: String? = null,
     reintentarCargaCatalogo: () -> Unit = {},
+    onActualizarCatalogo: suspend () -> Boolean = { true },
+    onActualizarSolicitudes: suspend () -> Boolean = { true },
     mascotasVisitadas: List<MascotaVisitadaEntity> = emptyList(),
     catalogoDataStore: CatalogoDataStore? = null,
     modifier: Modifier = Modifier
@@ -353,6 +355,7 @@ fun PantallaPrincipalAdoptante(
                                 cargando = cargandoCatalogo,
                                 errorConexion = errorCatalogo,
                                 reintentarCarga = reintentarCargaCatalogo,
+                                onActualizarCatalogo = onActualizarCatalogo,
                                 abrirConsumoResponsable = {
                                     pantallaPreviaConsumo = "home"
                                     pantallaSeleccionada = "consumo_responsable"
@@ -561,6 +564,10 @@ fun PantallaPrincipalAdoptante(
                                     },
                                     alExplorarCentros = {
                                         pantallaSeleccionada = "centros"
+                                    },
+                                    onActualizar = {
+                                        conteoMensajesNoLeidos = almacenamientoApp.contarMensajesNoLeidosAdoptante(correoUsuarioActivo)
+                                        true
                                     }
                                 )
                             }
@@ -818,6 +825,7 @@ fun PantallaPrincipalAdoptante(
                                         abrirPreferencias = {
                                             mostrarPreferencias = true
                                         },
+                                        onActualizarSolicitudes = onActualizarSolicitudes,
                                         cerrarSesion = cerrarSesion,
                                         guardarPerfil = { nuevoNombre, _, nuevoTelefono ->
                                             val actual = usuarioActualSesion

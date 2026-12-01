@@ -74,6 +74,48 @@ class AdminCentrosViewModel : ViewModel() {
         cargarApelaciones()
     }
 
+    /**
+     * Recarga centros y apelaciones manteniendo la pestaña y datos visibles mientras se actualiza.
+     */
+    suspend fun refrescarSuspend(): Boolean {
+        val teniaExito = _uiState.value is AdminCentrosUiState.Exito
+        var exitoCentros = false
+        try {
+            val respCentros = RetrofitClient.centrosApi.listarCentrosAdmin(
+                estado = if (ultimoFiltroEstado == "Todos") null else ultimoFiltroEstado,
+                activo = ultimoFiltroActivo,
+                q = ultimoQuery
+            )
+            if (respCentros.isSuccessful && respCentros.body() != null) {
+                _uiState.value = AdminCentrosUiState.Exito(respCentros.body()!!)
+                exitoCentros = true
+            } else if (!teniaExito) {
+                _uiState.value = AdminCentrosUiState.Error(
+                    "Error al consultar centros administrativos (${respCentros.code()})."
+                )
+            }
+        } catch (e: IOException) {
+            if (!teniaExito) {
+                _uiState.value = AdminCentrosUiState.Error(RetrofitClient.resolverMensajeErrorServidor(e))
+            }
+        } catch (e: Exception) {
+            if (!teniaExito) {
+                _uiState.value = AdminCentrosUiState.Error(e.localizedMessage ?: "Error inesperado.")
+            }
+        }
+
+        try {
+            val respApel = RetrofitClient.centrosApi.listarApelacionesAdmin("Pendiente")
+            if (respApel.isSuccessful && respApel.body() != null) {
+                _apelacionesPendientes.value = respApel.body()!!
+            }
+        } catch (_: Exception) {
+            // Conservar apelaciones previas si falla la recarga
+        }
+
+        return exitoCentros
+    }
+
     fun cargarApelaciones() {
         viewModelScope.launch {
             try {

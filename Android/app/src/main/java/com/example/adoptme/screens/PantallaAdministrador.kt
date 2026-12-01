@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import com.example.adoptme.R
+import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.TarjetaMascotaAdmin
 import com.example.adoptme.components.TarjetaSolicitudAdmin
 import com.example.adoptme.model.AdoptionRequest
@@ -100,6 +101,8 @@ fun PantallaAdministrador(
     ponerEnRevision: (AdoptionRequest) -> Unit = {},
     cambiarEstado: (Pet, String) -> Unit = { _, _ -> },
     eliminarMascota: (Pet) -> Unit = {},
+    onActualizarSolicitudes: suspend () -> Boolean = { true },
+    onActualizarCatalogo: suspend () -> Boolean = { true },
     adminCentrosViewModel: AdminCentrosViewModel = remember { AdminCentrosViewModel() },
     modifier: Modifier = Modifier
 ) {
@@ -152,8 +155,17 @@ fun PantallaAdministrador(
     val disponiblesCount = mascotas.count { it.status.equals("Disponible", ignoreCase = true) }
     val centrosTotalCount = (centrosUiState as? AdminCentrosUiState.Exito)?.centros?.size ?: 0
 
+    ContenedorActualizacionDeslizante(
+        onActualizar = {
+            val okCentros = adminCentrosViewModel.refrescarSuspend()
+            val okSolicitudes = onActualizarSolicitudes()
+            val okCatalogo = onActualizarCatalogo()
+            okCentros && okSolicitudes && okCatalogo
+        },
+        modifier = modifier.fillMaxSize()
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(AdoptMeBg)
             .statusBarsPadding()
@@ -868,6 +880,7 @@ fun PantallaAdministrador(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+    }
     }
 
     // DIÁLOGOS MODALES ADMINISTRATIVOS PARA CENTROS
