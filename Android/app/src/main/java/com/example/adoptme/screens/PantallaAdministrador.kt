@@ -669,7 +669,7 @@ fun PantallaAdministrador(
                                                 onClick = { apelacionParaAprobar = apelacion },
                                                 enabled = !centrosOperando,
                                                 shape = RoundedCornerShape(8.dp),
-                                                colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White),
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Text("Aprobar y Reactivar", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -907,7 +907,7 @@ fun PantallaAdministrador(
                             if (ok) mensajeConfirmacion = msg
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Aprobar centro")
                 }
@@ -991,7 +991,7 @@ fun PantallaAdministrador(
                             if (ok) mensajeConfirmacion = msg
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Reactivar centro")
                 }
@@ -1101,7 +1101,7 @@ fun PantallaAdministrador(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Vincular")
                 }
@@ -1132,7 +1132,7 @@ fun PantallaAdministrador(
                             if (ok) mensajeConfirmacion = msg else mensajeValidacion = msg
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Aprobar y Reactivar")
                 }
@@ -1228,7 +1228,7 @@ fun PantallaAdministrador(
                 }
             },
             confirmButton = {
-                Button(onClick = { mascotaParaDetalle = null }, colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)) {
+                Button(onClick = { mascotaParaDetalle = null }, colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)) {
                     Text("Cerrar")
                 }
             }
@@ -1294,7 +1294,7 @@ fun PantallaAdministrador(
                             mascotaParaCambiarEstado = null
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text(if (guardandoEstado) "Guardando..." else "Guardar")
                 }
@@ -1374,7 +1374,7 @@ fun PantallaAdministrador(
             title = { Text("⚠️ Atención", fontWeight = FontWeight.Bold, color = AdoptOrange) },
             text = { Text(mensajeValidacion!!) },
             confirmButton = {
-                Button(onClick = { mensajeValidacion = null }, colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)) {
+                Button(onClick = { mensajeValidacion = null }, colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)) {
                     Text("Entendido")
                 }
             }
@@ -1515,7 +1515,7 @@ fun TarjetaAdminCentroItem(
                         enabled = !estaOperando,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                        colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                     ) {
                         Text("Aprobar", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
@@ -1548,7 +1548,7 @@ fun TarjetaAdminCentroItem(
                             enabled = !estaOperando,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                            colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                         ) {
                             Text("Reactivar", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }

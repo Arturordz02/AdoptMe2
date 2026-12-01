@@ -357,6 +357,7 @@ fun MisPublicacionesScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier.padding(bottom = 12.dp)
                                     )
                                 } else {
@@ -799,7 +800,11 @@ fun DialogoEditarMascota(
                             border = BorderStroke(1.dp, if (seleccionada) AdoptTealDark else MaterialTheme.colorScheme.outline),
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable(enabled = !guardando) {
+                                .heightIn(min = 48.dp)
+                                .clickable(
+                                    enabled = !guardando,
+                                    role = androidx.compose.ui.semantics.Role.RadioButton
+                                ) {
                                     estado = opcion
                                     errorMensaje = null
                                 }
@@ -809,10 +814,12 @@ fun DialogoEditarMascota(
                                 modifier = Modifier.padding(vertical = 8.dp)
                             ) {
                                 Text(
-                                    text = opcion,
+                                    text = formatearEstadoMascotaVisual(opcion),
                                     color = if (seleccionada) Color.White else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = 12.sp
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }
                         }

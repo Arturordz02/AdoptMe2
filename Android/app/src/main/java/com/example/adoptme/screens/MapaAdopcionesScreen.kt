@@ -417,7 +417,7 @@ fun MapaAdopcionesScreen(
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, AdoptTeal),
                 tonalElevation = 6.dp,
-                modifier = Modifier.size(46.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (centrandoGps) {
@@ -533,7 +533,7 @@ fun MapaAdopcionesScreen(
 
                                     IconButton(
                                         onClick = { elementoSeleccionado = null },
-                                        modifier = Modifier.size(28.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_close),
@@ -549,7 +549,10 @@ fun MapaAdopcionesScreen(
                                 Button(
                                     onClick = { onVerDetalleMascota(pet) },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = AdoptOrange),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AdoptOrange,
+                                        contentColor = Color(0xFF191615)
+                                    ),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text("Ver ficha de adopción", color = Color.White, fontWeight = FontWeight.Bold)
@@ -625,7 +628,7 @@ fun MapaAdopcionesScreen(
 
                                     IconButton(
                                         onClick = { elementoSeleccionado = null },
-                                        modifier = Modifier.size(28.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_close),
@@ -648,7 +651,10 @@ fun MapaAdopcionesScreen(
                                         )
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AdoptTealDark,
+                                        contentColor = Color.White
+                                    ),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text("Contactar centro", color = Color.White, fontWeight = FontWeight.Bold)

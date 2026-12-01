@@ -300,7 +300,12 @@ fun PantallaCentro(
                                             .size(62.dp)
                                             .clip(CircleShape)
                                             .background(AdoptTealLight)
-                                            .clickable { mostrarDialogoOpcionesLogo = true },
+                                            .semantics {
+                                                contentDescription = "Cambiar logotipo de ${centro.nombre}"
+                                            }
+                                            .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                                                mostrarDialogoOpcionesLogo = true
+                                            },
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (!centro.logoUrl.isNullOrBlank()) {
@@ -885,9 +890,9 @@ fun PantallaCentro(
                                         mostrarDialogoOpcionesLogo = false
                                         mostrarPedagogicoGaleria = true
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                                 ) {
-                                    Text("Galería (Photo Picker)")
+                                    Text("Galería")
                                 }
                             },
                             dismissButton = {

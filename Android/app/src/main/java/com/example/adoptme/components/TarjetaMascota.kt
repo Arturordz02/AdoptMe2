@@ -123,7 +123,7 @@ fun TarjetaMascota(
                             cambiarFavorito,
 
                         modifier =
-                            Modifier.size(38.dp)
+                            Modifier.size(48.dp)
                     ) {
 
                         Icon(

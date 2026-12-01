@@ -43,6 +43,16 @@ import androidx.compose.ui.unit.dp
 import com.example.adoptme.R
 import com.example.adoptme.model.Pet
 
+fun formatearEstadoMascotaVisual(estadoInterno: String): String {
+    return when {
+        estadoInterno.equals("Adoptado", ignoreCase = true) ||
+            estadoInterno.equals("Adoptada", ignoreCase = true) -> "Adoptada"
+        estadoInterno.equals("En proceso", ignoreCase = true) -> "En proceso"
+        estadoInterno.equals("Disponible", ignoreCase = true) -> "Disponible"
+        else -> estadoInterno
+    }
+}
+
 @Composable
 fun PantallaDetalleMascota(
     mascota: Pet,
@@ -211,8 +221,8 @@ fun PantallaDetalleMascota(
                         "En proceso" ->
                             "🟡 En proceso"
 
-                        "Adoptado" ->
-                            "🔵 Adoptado"
+                        "Adoptado", "Adoptada" ->
+                            "🔵 ${formatearEstadoMascotaVisual(mascota.status)}"
 
                         else ->
                             mascota.status

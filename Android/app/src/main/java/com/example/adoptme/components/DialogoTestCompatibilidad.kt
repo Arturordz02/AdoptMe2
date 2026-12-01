@@ -696,7 +696,7 @@ fun DialogoTestCompatibilidad(
                                                                 color = AdoptTealLight
                                                             ) {
                                                                 Text(
-                                                                    text = "${coincidencia.porcentajeCoincidencia}% Match",
+                                                                    text = "${coincidencia.porcentajeCoincidencia}% de compatibilidad",
                                                                     color = AdoptTealDark,
                                                                     style = MaterialTheme.typography.labelSmall,
                                                                     fontWeight = FontWeight.Bold,

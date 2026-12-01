@@ -296,7 +296,7 @@ fun PantallaRegistro(
                     } else if (respuesta.code() == 409) {
                         errorServidor = "Este correo ya está registrado en el sistema."
                     } else {
-                        errorServidor = "No se pudo completar el registro (HTTP ${respuesta.code()})."
+                        errorServidor = "No se pudo completar el registro. Verifica tus datos e intenta nuevamente."
                     }
                 } catch (e: Exception) {
                     errorServidor = RetrofitClient.resolverMensajeErrorServidor(e)
@@ -645,7 +645,7 @@ fun PantallaRegistro(
                             IconButton(onClick = { contrasenaVisible = !contrasenaVisible }) {
                                 Icon(
                                     painter = painterResource(id = if (contrasenaVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
-                                    contentDescription = null
+                                    contentDescription = if (contrasenaVisible) "Ocultar contraseña" else "Mostrar contraseña"
                                 )
                             }
                         },
@@ -670,7 +670,7 @@ fun PantallaRegistro(
                             IconButton(onClick = { confirmarContrasenaVisible = !confirmarContrasenaVisible }) {
                                 Icon(
                                     painter = painterResource(id = if (confirmarContrasenaVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
-                                    contentDescription = null
+                                    contentDescription = if (confirmarContrasenaVisible) "Ocultar contraseña" else "Mostrar contraseña"
                                 )
                             }
                         },
@@ -941,7 +941,10 @@ fun PantallaRegistro(
                         visualTransformation = if (contrasenaCentroVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { contrasenaCentroVisible = !contrasenaCentroVisible }) {
-                                Icon(painter = painterResource(id = if (contrasenaCentroVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off), contentDescription = null)
+                                Icon(
+                                    painter = painterResource(id = if (contrasenaCentroVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                                    contentDescription = if (contrasenaCentroVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                                )
                             }
                         },
                         isError = errorContrasenaCentro.isNotEmpty(),
@@ -961,7 +964,10 @@ fun PantallaRegistro(
                         visualTransformation = if (confirmarContrasenaCentroVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { confirmarContrasenaCentroVisible = !confirmarContrasenaCentroVisible }) {
-                                Icon(painter = painterResource(id = if (confirmarContrasenaCentroVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off), contentDescription = null)
+                                Icon(
+                                    painter = painterResource(id = if (confirmarContrasenaCentroVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                                    contentDescription = if (confirmarContrasenaCentroVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                                )
                             }
                         },
                         isError = errorConfirmarContrasenaCentro.isNotEmpty(),

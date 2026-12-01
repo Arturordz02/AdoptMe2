@@ -284,7 +284,7 @@ fun revisarPublicacion(
 
         especie.isBlank() -> "La especie es obligatoria."
 
-        !esEspecieValida(especie) -> "Solo se permiten especies: Perro, Gato o Conejo (RN-02)."
+        !esEspecieValida(especie) -> "Solo se permiten especies: Perro, Gato o Conejo."
 
         else -> null
 
@@ -1008,7 +1008,7 @@ fun PantallaPublicarMascota(
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                            colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -1105,7 +1105,7 @@ fun PantallaPublicarMascota(
 
                 // 2. Especie (RN-02)
 
-                Text("Especie * (RN-02: Perro, Gato o Conejo)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Text("Especie * (Perro, Gato o Conejo)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -1614,7 +1614,7 @@ fun PantallaPublicarMascota(
                                 onClick = { mostrarSelectorMapa = true },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                                colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                             ) {
                                 Text("Ver en mapa", fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.SemiBold)
                             }
@@ -1841,12 +1841,12 @@ fun PantallaPublicarMascota(
                                 502, 504 -> mensajeGeneralError = "El servidor está iniciando. Intenta nuevamente en unos segundos."
                                 503 -> {
                                     if (bytesFotoMascota != null && bytesFotoMascota!!.isNotEmpty()) {
-                                        mensajeGeneralError = "El servicio de almacenamiento de imágenes en la nube (Cloudinary) no está configurado en el servidor. Puedes publicar sin fotografía."
+                                        mensajeGeneralError = "El servicio de almacenamiento de imágenes no está configurado en el servidor. Puedes publicar sin fotografía."
                                     } else {
                                         mensajeGeneralError = "El servidor está iniciando. Intenta nuevamente en unos segundos."
                                     }
                                 }
-                                else -> mensajeGeneralError = "No se pudo registrar la mascota en el servidor. Código: ${respuesta.code()}"
+                                else -> mensajeGeneralError = "No se pudo registrar la mascota en el servidor. Intenta nuevamente."
                             }
                         } catch (e: Exception) {
                             mensajeGeneralError = RetrofitClient.resolverMensajeErrorServidor(e)
@@ -1864,7 +1864,10 @@ fun PantallaPublicarMascota(
 
             shape = RoundedCornerShape(12.dp),
 
-            colors = ButtonDefaults.buttonColors(containerColor = AdoptOrange)
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AdoptOrange,
+                contentColor = Color(0xFF191615)
+            )
 
         ) {
 
@@ -2027,7 +2030,7 @@ fun PantallaPublicarMascota(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Elegir fotografía")
                 }
@@ -2063,7 +2066,7 @@ fun PantallaPublicarMascota(
                             lanzadorPermisoCamara.launch(Manifest.permission.CAMERA)
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Continuar")
                 }
@@ -2095,7 +2098,7 @@ fun PantallaPublicarMascota(
                         )
                         contexto.startActivity(intent)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
+                    colors = ButtonDefaults.buttonColors(containerColor = AdoptTealDark, contentColor = Color.White)
                 ) {
                     Text("Abrir ajustes")
                 }

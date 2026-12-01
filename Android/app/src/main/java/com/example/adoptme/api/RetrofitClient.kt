@@ -78,8 +78,14 @@ object RetrofitClient {
         response
     }
 
+    fun resolverNivelLoggingHttp(esDebug: Boolean = com.example.adoptme.BuildConfig.DEBUG): HttpLoggingInterceptor.Level {
+        return if (esDebug) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+    }
+
     private val logging = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
+        redactHeader("Authorization")
+        redactHeader("Cookie")
+        level = resolverNivelLoggingHttp()
     }
 
     private val client = OkHttpClient.Builder()

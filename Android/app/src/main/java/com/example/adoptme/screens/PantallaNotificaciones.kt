@@ -215,7 +215,7 @@ fun PantallaNotificaciones(
 
                                     IconButton(
                                         onClick = { idNotificacionAEliminar = notificacion.id },
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier.size(48.dp)
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_close),

@@ -164,3 +164,15 @@ fun resolverPaletaEstadoVacio(colorScheme: ColorScheme): PaletaEstadoVacio {
         buttonContentColor = colorScheme.onPrimary
     )
 }
+
+/**
+ * Devuelve un color de texto accesible (>= 4.5:1) sobre un color de marca dado.
+ */
+fun resolverContenidoContrasteMarca(fondo: Color): Color {
+    val oscuro = Color(0xFF191615)
+    return if (calcularRatioContraste(Color.White, fondo) >= 4.5) {
+        Color.White
+    } else {
+        oscuro
+    }
+}
