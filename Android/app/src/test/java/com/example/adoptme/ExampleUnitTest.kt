@@ -2144,7 +2144,7 @@ class ExampleUnitTest {
         assertEquals("Miraflores", pet.location)
         assertEquals("Disponible", pet.status)
         assertEquals("Juguetón y cariñoso", pet.description)
-        assertEquals(12345, pet.image)
+        assertEquals(R.drawable.perro_icono, pet.image)
         assertEquals("refugio@adoptme.pe", pet.creadoPorCorreo)
         assertTrue(pet.esRemota)
     }

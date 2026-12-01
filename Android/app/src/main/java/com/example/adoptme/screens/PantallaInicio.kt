@@ -381,23 +381,15 @@ sealed class FuenteImagenMascotaVisitada {
 
 fun resolverFuenteImagenMascotaVisitada(
     imageUrl: String?,
-    imagenResId: Int,
-    especie: String
+    imagenResId: Int = 0,
+    especie: String,
+    imageUrlPersistida: String? = null
 ): FuenteImagenMascotaVisitada {
-    val fallback = if (imagenResId != 0) {
-        imagenResId
-    } else {
-        when (especie.trim().lowercase()) {
-            "gato" -> R.drawable.luna
-            "conejo" -> R.drawable.mia
-            else -> R.drawable.max
-        }
-    }
-    val urlLimpia = imageUrl?.trim()
-    return if (!urlLimpia.isNullOrEmpty() &&
-        (urlLimpia.startsWith("http://", ignoreCase = true) || urlLimpia.startsWith("https://", ignoreCase = true))
-    ) {
-        FuenteImagenMascotaVisitada.Remota(urlLimpia, fallback)
+    val fallback = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(especie)
+    val urlCanonica = com.example.adoptme.components.resolverUrlImagenMascota(imageUrl)
+        ?: com.example.adoptme.components.resolverUrlImagenMascota(imageUrlPersistida)
+    return if (urlCanonica != null) {
+        FuenteImagenMascotaVisitada.Remota(urlCanonica, fallback)
     } else {
         FuenteImagenMascotaVisitada.Local(fallback)
     }
@@ -421,7 +413,8 @@ fun TarjetaMascotaVisitada(
             val fuenteImagen = resolverFuenteImagenMascotaVisitada(
                 imageUrl = imageUrl,
                 imagenResId = item.imagenResId,
-                especie = item.especie
+                especie = item.especie,
+                imageUrlPersistida = item.imageUrl
             )
             val fallbackRes = when (fuenteImagen) {
                 is FuenteImagenMascotaVisitada.Remota -> fuenteImagen.fallbackResId
@@ -432,12 +425,13 @@ fun TarjetaMascotaVisitada(
                 imageUrl = (fuenteImagen as? FuenteImagenMascotaVisitada.Remota)?.url,
                 photoBitmap = null,
                 fallbackDrawableRes = fallbackRes,
-                contentDescription = item.nombre,
+                contentDescription = "Foto de ${item.nombre}",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(88.dp)
                     .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                especie = item.especie
             )
 
             Column(modifier = Modifier.padding(8.dp)) {

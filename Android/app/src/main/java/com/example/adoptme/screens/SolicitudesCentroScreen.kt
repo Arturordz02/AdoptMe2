@@ -588,17 +588,14 @@ private fun TarjetaSolicitudCentro(
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    val fallback = when {
-                        solicitud.petSpecies.contains("gato", ignoreCase = true) -> R.drawable.gato_icono
-                        solicitud.petSpecies.contains("conejo", ignoreCase = true) -> R.drawable.conejo_icono
-                        else -> R.drawable.perro_icono
-                    }
+                    val especieEfectiva = mascota?.species?.takeIf { it.isNotBlank() } ?: solicitud.petSpecies
                     ImagenMascotaRemota(
                         imageUrl = mascota?.imageUrl,
                         photoBitmap = mascota?.photoBitmap,
-                        fallbackDrawableRes = fallback,
-                        contentDescription = solicitud.petName,
-                        modifier = Modifier.fillMaxSize()
+                        fallbackDrawableRes = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(especieEfectiva),
+                        contentDescription = "Foto de ${solicitud.petName}",
+                        modifier = Modifier.fillMaxSize(),
+                        especie = especieEfectiva
                     )
                 }
 

@@ -50,8 +50,12 @@ import com.example.adoptme.R
 import com.example.adoptme.api.ActualizarPerfilRequest
 import com.example.adoptme.api.RetrofitClient
 import com.example.adoptme.components.ContenedorActualizacionDeslizante
+import com.example.adoptme.components.ImagenMascotaRemota
 import com.example.adoptme.components.InsigniaEstado
+import com.example.adoptme.components.resolverImagenPlaceholderPorEspecie
+import com.example.adoptme.components.resolverUrlImagenMascota
 import com.example.adoptme.model.AdoptionRequest
+import com.example.adoptme.model.Pet
 import com.example.adoptme.preferences.Preferencias
 import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import kotlinx.coroutines.launch
@@ -85,7 +89,8 @@ fun PantallaPerfil(
     onActualizarSolicitudes: suspend () -> Boolean = { true },
     cerrarSesion: () -> Unit = {},
     guardarPerfil: (nombre: String, correo: String, telefono: String) -> Unit = { _, _, _ -> },
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    mascotasCatalogo: List<Pet> = emptyList()
 ) {
 
     val nombreInicial = usuarioActual?.nombre?.ifBlank { "Usuario AdoptMe" } ?: "Usuario AdoptMe"
@@ -533,14 +538,27 @@ fun PantallaPerfil(
                                 Modifier.padding(16.dp)
                         ) {
 
+                            val mascotaSolicitud = mascotasCatalogo.find { it.id > 0 && it.id == solicitud.petId }
+                            val especieSolicitud = mascotaSolicitud?.species?.takeIf { it.isNotBlank() } ?: solicitud.petSpecies
+
                             Row(
                                 modifier =
                                     Modifier.fillMaxWidth(),
                                 horizontalArrangement =
-                                    Arrangement.SpaceBetween,
+                                    Arrangement.spacedBy(12.dp),
                                 verticalAlignment =
                                     Alignment.CenterVertically
                             ) {
+                                ImagenMascotaRemota(
+                                    imageUrl = resolverUrlImagenMascota(mascotaSolicitud?.imageUrl),
+                                    photoBitmap = mascotaSolicitud?.photoBitmap,
+                                    fallbackDrawableRes = resolverImagenPlaceholderPorEspecie(especieSolicitud),
+                                    contentDescription = "Foto de ${solicitud.petName}",
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(10.dp)),
+                                    especie = especieSolicitud
+                                )
 
                                 val titulo =
                                     if (
@@ -549,11 +567,11 @@ fun PantallaPerfil(
                                             .isNotBlank()
                                     ) {
 
-                                        "🐾 ${solicitud.petName} (${solicitud.petSpecies})"
+                                        "${solicitud.petName} (${solicitud.petSpecies})"
 
                                     } else {
 
-                                        "🐾 ${solicitud.petName}"
+                                        solicitud.petName
                                     }
 
                                 Text(
@@ -563,7 +581,8 @@ fun PantallaPerfil(
                                             .typography
                                             .titleMedium,
                                     fontWeight =
-                                        FontWeight.Bold
+                                        FontWeight.Bold,
+                                    modifier = Modifier.weight(1f)
                                 )
 
                                 InsigniaEstado(

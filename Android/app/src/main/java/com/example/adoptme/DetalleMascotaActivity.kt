@@ -59,12 +59,10 @@ class DetalleMascotaActivity : ComponentActivity() {
         val intentName = intent.getStringExtra("name") ?: intent.getStringExtra("nombre")
         val mascotaDesdeIntent = if (!intentName.isNullOrBlank()) {
             val especie = intent.getStringExtra("species") ?: ""
-            val imgResource = intent.getIntExtra("image", 0).let { resId ->
-                if (resId != 0) resId else when (especie.trim().lowercase()) {
-                    "gato" -> R.drawable.luna
-                    "conejo" -> R.drawable.mia
-                    else -> R.drawable.max
-                }
+            val imgResource = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(especie)
+            val urlIntent = com.example.adoptme.components.resolverUrlImagenMascota(intent.getStringExtra("imageUrl"))
+            val petLocal = almacenamientoMascotas.cargarMascotas().find {
+                (petId > 0 && it.id == petId) || it.name.equals(intentName, ignoreCase = true)
             }
             Pet(
                 id = petId,
@@ -77,9 +75,8 @@ class DetalleMascotaActivity : ComponentActivity() {
                 status = intent.getStringExtra("status") ?: "Disponible",
                 description = intent.getStringExtra("description") ?: "",
                 image = imgResource,
-                photoBitmap = almacenamientoMascotas.cargarMascotas().find {
-                    it.id == petId || it.name.equals(intentName, ignoreCase = true)
-                }?.photoBitmap,
+                photoBitmap = petLocal?.photoBitmap,
+                imageUrl = urlIntent ?: com.example.adoptme.components.resolverUrlImagenMascota(petLocal?.imageUrl),
                 creadoPorCorreo = intent.getStringExtra("creadoPorCorreo") ?: "",
                 esRemota = intent.getBooleanExtra("esRemota", petId > 0)
             )
@@ -87,15 +84,14 @@ class DetalleMascotaActivity : ComponentActivity() {
 
         // 2. Si no vino en el Intent, buscar en almacenamiento local confirmado
         val mascotaLocal = almacenamientoMascotas.cargarMascotas().find {
-            it.id == petId || (intentName != null && it.name.equals(intentName, ignoreCase = true))
+            (petId > 0 && it.id == petId) || (intentName != null && it.name.equals(intentName, ignoreCase = true))
         }
 
         val mascotaInicial = mascotaDesdeIntent ?: mascotaLocal?.let { p ->
-            if (p.photoBitmap == null && p.image == 0) {
-                p.copy(image = R.drawable.ic_pet_fallback)
-            } else {
-                p
-            }
+            p.copy(
+                image = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(p.species),
+                imageUrl = com.example.adoptme.components.resolverUrlImagenMascota(p.imageUrl)
+            )
         }
 
         setContent {
@@ -128,7 +124,8 @@ class DetalleMascotaActivity : ComponentActivity() {
                                         ubicacion = m.location,
                                         estado = m.status,
                                         descripcion = m.description,
-                                        imagenResId = m.image,
+                                        imagenResId = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(m.species),
+                                        imageUrl = com.example.adoptme.components.resolverUrlImagenMascota(m.imageUrl),
                                         creadoPorCorreo = m.creadoPorCorreo,
                                         fechaUltimaVisita = System.currentTimeMillis()
                                     )

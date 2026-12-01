@@ -2,7 +2,8 @@ package com.example.adoptme.entity
 
 import androidx.room.Entity
 import androidx.room.Index
-import com.example.adoptme.mapper.toPet
+import com.example.adoptme.components.resolverImagenPlaceholderPorEspecie
+import com.example.adoptme.components.resolverUrlImagenMascota
 import com.example.adoptme.model.Pet
 
 @Entity(
@@ -23,6 +24,7 @@ data class MascotaVisitadaEntity(
     val estado: String = "Disponible",
     val descripcion: String = "",
     val imagenResId: Int = 0,
+    val imageUrl: String? = null,
     val creadoPorCorreo: String = "",
     val fechaUltimaVisita: Long = System.currentTimeMillis()
 ) {
@@ -37,7 +39,8 @@ data class MascotaVisitadaEntity(
             location = ubicacion,
             status = estado,
             description = descripcion,
-            image = imagenResId,
+            image = resolverImagenPlaceholderPorEspecie(especie),
+            imageUrl = resolverUrlImagenMascota(imageUrl),
             creadoPorCorreo = creadoPorCorreo,
             esRemota = true
         )

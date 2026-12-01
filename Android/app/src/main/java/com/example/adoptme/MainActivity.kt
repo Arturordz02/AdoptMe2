@@ -241,11 +241,15 @@ class MainActivity : ComponentActivity() {
                                 almacenamientoMascotas.guardarMascotas(mascotasPublicadas)
 
                                 val clavesFavoritas = almacenamientoApp.cargarFavoritosClaves(correoSesionActiva)
+                                val favoritosCatalogo = mascotas.filter { pet ->
+                                    pet.esRemota && clavesFavoritas.contains(pet.claveCompose)
+                                }
                                 mascotasFavoritas.clear()
                                 mascotasFavoritas.addAll(
-                                    mascotas.filter { pet ->
-                                        pet.esRemota && clavesFavoritas.contains(pet.claveCompose)
-                                    }
+                                    com.example.adoptme.repository.reconciliarFavoritosConCatalogo(
+                                        favoritos = favoritosCatalogo,
+                                        catalogo = mascotas
+                                    )
                                 )
                             }
                             true
@@ -427,11 +431,15 @@ class MainActivity : ComponentActivity() {
                                 almacenamientoMascotas.guardarMascotas(mascotasPublicadas)
 
                                 val clavesFavoritas = almacenamientoApp.cargarFavoritosClaves(correoSesionActiva)
+                                val favoritosCatalogo = mascotas.filter { pet ->
+                                    pet.esRemota && clavesFavoritas.contains(pet.claveCompose)
+                                }
                                 mascotasFavoritas.clear()
                                 mascotasFavoritas.addAll(
-                                    mascotas.filter { pet ->
-                                        pet.esRemota && clavesFavoritas.contains(pet.claveCompose)
-                                    }
+                                    com.example.adoptme.repository.reconciliarFavoritosConCatalogo(
+                                        favoritos = favoritosCatalogo,
+                                        catalogo = mascotas
+                                    )
                                 )
                             }
 
@@ -510,7 +518,8 @@ class MainActivity : ComponentActivity() {
                                                 ubicacion = pet.location,
                                                 estado = pet.status,
                                                 descripcion = pet.description,
-                                                imagenResId = pet.image,
+                                                imagenResId = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(pet.species),
+                                                imageUrl = com.example.adoptme.components.resolverUrlImagenMascota(pet.imageUrl),
                                                 creadoPorCorreo = pet.creadoPorCorreo,
                                                 fechaUltimaVisita = System.currentTimeMillis()
                                             )
@@ -533,7 +542,8 @@ class MainActivity : ComponentActivity() {
                             putExtra("location", pet.location)
                             putExtra("status", pet.status)
                             putExtra("description", pet.description)
-                            putExtra("image", pet.image)
+                            putExtra("image", com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(pet.species))
+                            putExtra("imageUrl", com.example.adoptme.components.resolverUrlImagenMascota(pet.imageUrl))
                             putExtra("creadoPorCorreo", pet.creadoPorCorreo)
                             putExtra("esRemota", pet.esRemota)
                         }
@@ -860,15 +870,13 @@ class MainActivity : ComponentActivity() {
                                     val respuesta = RetrofitClient.mascotasApi.actualizarMascota(mascotaEditada.id, dto)
                                     if (respuesta.isSuccessful) {
                                         val finalPet = respuesta.body()?.toPet() ?: mascotaEditada
-                                        val idx = mascotas.indexOfFirst { it.id == finalPet.id && it.esRemota }
-                                        if (idx != -1) mascotas[idx] = finalPet
-                                        val idxPub = mascotasPublicadas.indexOfFirst { it.id == finalPet.id && it.esRemota }
-                                        if (idxPub != -1) mascotasPublicadas[idxPub] = finalPet
-                                        val idxFav = mascotasFavoritas.indexOfFirst { it.id == finalPet.id && it.esRemota }
-                                        if (idxFav != -1) mascotasFavoritas[idxFav] = finalPet
-                                        if (mascotaSeleccionada?.id == finalPet.id && mascotaSeleccionada?.esRemota == true) {
-                                            mascotaSeleccionada = finalPet
-                                        }
+                                        mascotaSeleccionada = com.example.adoptme.repository.sincronizarMascotaEnColecciones(
+                                            mascotaActualizada = finalPet,
+                                            mascotas = mascotas,
+                                            mascotasPublicadas = mascotasPublicadas,
+                                            mascotasFavoritas = mascotasFavoritas,
+                                            mascotaSeleccionadaActual = mascotaSeleccionada
+                                        )
                                         almacenamientoMascotas.guardarMascotas(mascotasPublicadas)
                                         recargarCatalogoTrigger++
                                         Toast.makeText(applicationContext, "Publicación actualizada correctamente.", Toast.LENGTH_SHORT).show()

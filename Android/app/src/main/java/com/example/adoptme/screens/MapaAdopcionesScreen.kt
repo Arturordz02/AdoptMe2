@@ -477,16 +477,17 @@ fun MapaAdopcionesScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    // Imagen pequeña con soporte de Coil para URLs remotas (Fase A)
+                                    // Imagen pequeña con soporte de Coil para URLs remotas (Fase A / B2.1)
                                     com.example.adoptme.components.ImagenMascotaRemota(
                                         imageUrl = pet.imageUrl,
                                         photoBitmap = pet.photoBitmap,
-                                        fallbackDrawableRes = pet.image,
-                                        contentDescription = pet.name,
+                                        fallbackDrawableRes = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(pet.species),
+                                        contentDescription = "Foto de ${pet.name}",
                                         modifier = Modifier
                                             .size(70.dp)
                                             .clip(RoundedCornerShape(12.dp)),
-                                        contentScale = ContentScale.Crop
+                                        contentScale = ContentScale.Crop,
+                                        especie = pet.species
                                     )
 
                                     Spacer(modifier = Modifier.width(12.dp))

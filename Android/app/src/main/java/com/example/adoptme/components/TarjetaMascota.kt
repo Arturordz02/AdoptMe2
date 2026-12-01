@@ -83,7 +83,7 @@ fun TarjetaMascota(
                 ImagenMascotaRemota(
                     imageUrl = mascota.imageUrl,
                     photoBitmap = mascota.photoBitmap,
-                    fallbackDrawableRes = if (mascota.image != 0) mascota.image else R.drawable.ic_pet_fallback,
+                    fallbackDrawableRes = resolverImagenPlaceholderPorEspecie(mascota.species),
                     contentDescription = "Foto de ${mascota.name}",
                     modifier = Modifier
                         .fillMaxWidth()
@@ -94,7 +94,8 @@ fun TarjetaMascota(
                                 topEnd = 16.dp
                             )
                         ),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    especie = mascota.species
                 )
 
                 // =========================

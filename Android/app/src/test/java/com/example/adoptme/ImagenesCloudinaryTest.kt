@@ -141,7 +141,7 @@ class ImagenesCloudinaryTest {
         assertNull(dto.imagePublicId)
         val pet = dto.toPet()
         assertNull(pet.imageUrl)
-        assertEquals(R.drawable.luna, pet.image) // Fallback para gato
+        assertEquals(R.drawable.gato_icono, pet.image) // Placeholder genérico para gato
     }
 
     // 9. Rechazo de archivo excesivo: formateador y límites de 2 MB
@@ -183,9 +183,9 @@ class ImagenesCloudinaryTest {
         val dtoConejo = MascotaDto(id = 2, species = "Conejo", imageUrl = null)
         val dtoPerro = MascotaDto(id = 3, species = "Perro", imageUrl = null)
 
-        assertEquals(R.drawable.luna, dtoGato.toPet().image)
-        assertEquals(R.drawable.mia, dtoConejo.toPet().image)
-        assertEquals(R.drawable.max, dtoPerro.toPet().image)
+        assertEquals(R.drawable.gato_icono, dtoGato.toPet().image)
+        assertEquals(R.drawable.conejo_icono, dtoConejo.toPet().image)
+        assertEquals(R.drawable.perro_icono, dtoPerro.toPet().image)
     }
 
     // 12. ImagePublicId: conservado en mapeo bidireccional

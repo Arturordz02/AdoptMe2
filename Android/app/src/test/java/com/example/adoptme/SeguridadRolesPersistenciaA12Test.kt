@@ -246,14 +246,14 @@ class SeguridadRolesPersistenciaA12Test {
         )
         assertTrue(remota is FuenteImagenMascotaVisitada.Remota)
         assertEquals("https://res.cloudinary.com/demo/image/upload/rocky.jpg", (remota as FuenteImagenMascotaVisitada.Remota).url)
-        assertEquals(R.drawable.max, remota.fallbackResId)
+        assertEquals(R.drawable.perro_icono, remota.fallbackResId)
 
         val vacia = resolverFuenteImagenMascotaVisitada(imageUrl = "  ", imagenResId = 0, especie = "Gato")
         assertTrue(vacia is FuenteImagenMascotaVisitada.Local)
-        assertEquals(R.drawable.luna, (vacia as FuenteImagenMascotaVisitada.Local).resId)
+        assertEquals(R.drawable.gato_icono, (vacia as FuenteImagenMascotaVisitada.Local).resId)
 
         val nula = resolverFuenteImagenMascotaVisitada(imageUrl = null, imagenResId = 0, especie = "Conejo")
         assertTrue(nula is FuenteImagenMascotaVisitada.Local)
-        assertEquals(R.drawable.mia, (nula as FuenteImagenMascotaVisitada.Local).resId)
+        assertEquals(R.drawable.conejo_icono, (nula as FuenteImagenMascotaVisitada.Local).resId)
     }
 }

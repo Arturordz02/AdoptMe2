@@ -107,10 +107,11 @@ fun PantallaDetalleMascota(
             com.example.adoptme.components.ImagenMascotaRemota(
                 imageUrl = mascota.imageUrl,
                 photoBitmap = mascota.photoBitmap,
-                fallbackDrawableRes = if (mascota.image != 0) mascota.image else R.drawable.ic_pet_fallback,
+                fallbackDrawableRes = com.example.adoptme.components.resolverImagenPlaceholderPorEspecie(mascota.species),
                 contentDescription = "Foto de ${mascota.name}",
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                especie = mascota.species
             )
         }
 

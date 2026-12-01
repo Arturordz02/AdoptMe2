@@ -3,6 +3,8 @@ package com.example.adoptme.repository
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.example.adoptme.components.resolverImagenPlaceholderPorEspecie
+import com.example.adoptme.components.resolverUrlImagenMascota
 import com.example.adoptme.model.Pet
 import java.io.File
 import java.io.FileOutputStream
@@ -43,23 +45,84 @@ fun convertirPetAJson(mascota: Pet, photoPath: String = ""): JSONObject {
  */
 fun parsearJsonAPet(objeto: JSONObject, bitmap: Bitmap? = null): Pet {
     val esRemota = if (objeto.has("esRemota")) objeto.getBoolean("esRemota") else false
+    val species = objeto.getString("species")
+    val urlCruda = if (objeto.has("imageUrl") && !objeto.isNull("imageUrl")) objeto.getString("imageUrl") else null
     return Pet(
         id = objeto.getInt("id"),
         name = objeto.getString("name"),
-        species = objeto.getString("species"),
+        species = species,
         breed = objeto.getString("breed"),
         age = objeto.getString("age"),
         gender = objeto.getString("gender"),
         location = objeto.optString("location", "Lima"),
         status = objeto.optString("status", "Disponible"),
         description = objeto.getString("description"),
-        image = 0,
+        image = resolverImagenPlaceholderPorEspecie(species),
         photoBitmap = bitmap,
-        imageUrl = if (objeto.has("imageUrl") && !objeto.isNull("imageUrl")) objeto.getString("imageUrl") else null,
+        imageUrl = resolverUrlImagenMascota(urlCruda),
         imagePublicId = if (objeto.has("imagePublicId") && !objeto.isNull("imagePublicId")) objeto.getString("imagePublicId") else null,
         creadoPorCorreo = objeto.optString("creadoPorCorreo", ""),
         esRemota = esRemota
     )
+}
+
+/**
+ * Reconcilia favoritos guardados localmente con el catálogo remoto actual por ID.
+ * - Si la mascota existe en el catálogo actual, adopta su URL canónica y datos vigentes.
+ * - Si aún no está en catálogo, conserva su URL válida o asigna únicamente el placeholder genérico por especie.
+ */
+fun reconciliarFavoritosConCatalogo(favoritos: List<Pet>, catalogo: List<Pet>): List<Pet> {
+    if (favoritos.isEmpty()) return emptyList()
+    val catalogoPorId = catalogo.filter { it.id > 0 }.associateBy { it.id }
+    return favoritos.map { fav ->
+        val actual = if (fav.id > 0) catalogoPorId[fav.id] else null
+        if (actual != null) {
+            actual.copy(
+                photoBitmap = actual.photoBitmap ?: fav.photoBitmap,
+                image = resolverImagenPlaceholderPorEspecie(actual.species)
+            )
+        } else {
+            fav.copy(
+                imageUrl = resolverUrlImagenMascota(fav.imageUrl),
+                image = resolverImagenPlaceholderPorEspecie(fav.species)
+            )
+        }
+    }
+}
+
+/**
+ * Propaga de forma coherente los cambios de una mascota (incluyendo nueva imageUrl)
+ * a todas las colecciones locales en memoria comparando por ID.
+ */
+fun sincronizarMascotaEnColecciones(
+    mascotaActualizada: Pet,
+    mascotas: MutableList<Pet>,
+    mascotasPublicadas: MutableList<Pet>,
+    mascotasFavoritas: MutableList<Pet>,
+    mascotaSeleccionadaActual: Pet?
+): Pet? {
+    val petNormalizado = mascotaActualizada.copy(
+        image = resolverImagenPlaceholderPorEspecie(mascotaActualizada.species),
+        imageUrl = resolverUrlImagenMascota(mascotaActualizada.imageUrl)
+    )
+    if (petNormalizado.id > 0) {
+        val idxCat = mascotas.indexOfFirst { it.id == petNormalizado.id }
+        if (idxCat != -1) mascotas[idxCat] = petNormalizado
+
+        val idxPub = mascotasPublicadas.indexOfFirst { it.id == petNormalizado.id }
+        if (idxPub != -1) mascotasPublicadas[idxPub] = petNormalizado
+
+        val idxFav = mascotasFavoritas.indexOfFirst { it.id == petNormalizado.id }
+        if (idxFav != -1) mascotasFavoritas[idxFav] = petNormalizado
+    }
+    return if (mascotaSeleccionadaActual != null &&
+        mascotaSeleccionadaActual.id > 0 &&
+        mascotaSeleccionadaActual.id == petNormalizado.id
+    ) {
+        petNormalizado
+    } else {
+        mascotaSeleccionadaActual
+    }
 }
 
 /**

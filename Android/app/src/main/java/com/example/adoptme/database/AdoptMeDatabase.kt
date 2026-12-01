@@ -4,12 +4,14 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.adoptme.dao.MascotaVisitadaDao
 import com.example.adoptme.entity.MascotaVisitadaEntity
 
 @Database(
     entities = [MascotaVisitadaEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AdoptMeDatabase : RoomDatabase() {
@@ -17,6 +19,12 @@ abstract class AdoptMeDatabase : RoomDatabase() {
     abstract fun mascotaVisitadaDao(): MascotaVisitadaDao
 
     companion object {
+        val MIGRACION_1_2: Migration = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE mascotas_visitadas ADD COLUMN imageUrl TEXT")
+            }
+        }
+
         @Volatile
         private var INSTANCE: AdoptMeDatabase? = null
 
@@ -26,7 +34,9 @@ abstract class AdoptMeDatabase : RoomDatabase() {
                     contexto.applicationContext,
                     AdoptMeDatabase::class.java,
                     "adoptme_local.db"
-                ).build()
+                )
+                    .addMigrations(MIGRACION_1_2)
+                    .build()
                 INSTANCE = instancia
                 instancia
             }

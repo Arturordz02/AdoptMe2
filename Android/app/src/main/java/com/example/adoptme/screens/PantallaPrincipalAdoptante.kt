@@ -994,6 +994,7 @@ fun PantallaPrincipalAdoptante(
                                             normalizarCorreoUsuario(it.email) == normalizarCorreoUsuario(correoUsuarioActivo)
                                         },
                                         usuarioActual = usuarioActualSesion,
+                                        mascotasCatalogo = mascotas,
                                         abrirPublicaciones = {
                                             if (permitirPub) mostrarMisPublicaciones = true
                                         },

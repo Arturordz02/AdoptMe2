@@ -1,16 +1,13 @@
 package com.example.adoptme.mapper
 
-import com.example.adoptme.R
+import com.example.adoptme.components.resolverImagenPlaceholderPorEspecie
+import com.example.adoptme.components.resolverUrlImagenMascota
 import com.example.adoptme.model.MascotaDto
 import com.example.adoptme.model.Pet
 import com.example.adoptme.utils.formatearEdadCanonica
 
 fun MascotaDto.toPet(): Pet {
-    val fallbackImage = when (species.trim().lowercase()) {
-        "gato" -> R.drawable.luna
-        "conejo" -> R.drawable.mia
-        else -> R.drawable.max
-    }
+    val fallbackImage = resolverImagenPlaceholderPorEspecie(species)
 
     return Pet(
         id = id,
@@ -24,7 +21,7 @@ fun MascotaDto.toPet(): Pet {
         description = description,
         image = fallbackImage,
         photoBitmap = null,
-        imageUrl = imageUrl,
+        imageUrl = resolverUrlImagenMascota(imageUrl),
         imagePublicId = imagePublicId,
         creadoPorCorreo = creadoPorCorreo.orEmpty(),
         esRemota = id > 0,

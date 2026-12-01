@@ -375,16 +375,17 @@ fun TarjetaMascotaAdmin(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
-            // Fotografía de la mascota con soporte de Coil para URLs remotas (Fase A)
+            // Fotografía de la mascota con soporte de Coil para URLs remotas (Fase A / B2.1)
             ImagenMascotaRemota(
                 imageUrl = mascota.imageUrl,
                 photoBitmap = mascota.photoBitmap,
-                fallbackDrawableRes = if (mascota.image != 0) mascota.image else R.drawable.ic_pet_fallback,
+                fallbackDrawableRes = resolverImagenPlaceholderPorEspecie(mascota.species),
                 contentDescription = "Foto de ${mascota.name}",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(160.dp),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                especie = mascota.species
             )
 
             Column(modifier = Modifier.padding(16.dp)) {
