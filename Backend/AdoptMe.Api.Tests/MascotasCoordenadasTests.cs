@@ -193,7 +193,7 @@ namespace AdoptMe.Api.Tests
             };
 
             var resultado = await controller.ActualizarMascota(1, datosActualizados);
-            Assert.IsType<NoContentResult>(resultado);
+            Assert.IsType<OkObjectResult>(resultado);
 
             var mascotaActualizada = await context.Mascotas.FindAsync(1);
             Assert.NotNull(mascotaActualizada);

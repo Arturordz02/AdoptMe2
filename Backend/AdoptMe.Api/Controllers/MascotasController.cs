@@ -355,13 +355,9 @@ namespace AdoptMe.Api.Controllers
             );
         }
 
-        // PUT: api/Mascotas/1
-        // Editar publicación o cambiar estado
-        [Authorize]
-        [HttpPut("{id:int}")]
-        public async Task<IActionResult> ActualizarMascota(
-            int id,
-            [FromBody] Mascota datos)
+        private async Task<ActionResult?> ValidarAutorizacionGestionMascotaAsync(
+            Mascota mascota,
+            string mensajeSinPermiso)
         {
             var correoAutenticado = User.FindFirst(ClaimTypes.Email)?.Value
                 ?? User.FindFirst("email")?.Value;
@@ -376,6 +372,69 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
+            bool esAdmin = string.Equals(rolAutenticado, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(rolAutenticado, "Administrador", StringComparison.OrdinalIgnoreCase);
+            if (esAdmin)
+            {
+                return null;
+            }
+
+            if (string.Equals(rolAutenticado, "Centro", StringComparison.OrdinalIgnoreCase))
+            {
+                var authOperacion = await _authService.ValidarOperacionCentroAsync(User);
+                if (!authOperacion.EsValido)
+                {
+                    return StatusCode(authOperacion.CodigoError ?? 403, new
+                    {
+                        mensaje = authOperacion.MensajeError ?? "Tu centro no está autorizado para gestionar publicaciones."
+                    });
+                }
+
+                if (authOperacion.Centro == null || mascota.CentroId != authOperacion.Centro.Id)
+                {
+                    return StatusCode(403, new
+                    {
+                        mensaje = "No tienes autorización para gestionar mascotas que no pertenecen a tu centro."
+                    });
+                }
+
+                return null;
+            }
+
+            // Adoptante u otro rol: no puede modificar mascotas de un Centro y debe ser el creador original
+            if (mascota.CentroId != null)
+            {
+                return StatusCode(403, new
+                {
+                    mensaje = mensajeSinPermiso
+                });
+            }
+
+            bool esPropietario = string.Equals(
+                mascota.CreadoPorCorreo,
+                correoAutenticado.Trim(),
+                StringComparison.OrdinalIgnoreCase
+            );
+
+            if (!esPropietario)
+            {
+                return StatusCode(403, new
+                {
+                    mensaje = mensajeSinPermiso
+                });
+            }
+
+            return null;
+        }
+
+        // PUT: api/Mascotas/1
+        // Editar publicación o cambiar estado
+        [Authorize]
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> ActualizarMascota(
+            int id,
+            [FromBody] Mascota datos)
+        {
             var mascota = await _context.Mascotas.FindAsync(id);
 
             if (mascota == null)
@@ -386,28 +445,22 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
-            bool esPropietario = string.Equals(
-                mascota.CreadoPorCorreo,
-                correoAutenticado.Trim(),
-                StringComparison.OrdinalIgnoreCase
+            var errorAuth = await ValidarAutorizacionGestionMascotaAsync(
+                mascota,
+                "No tienes autorización para modificar esta mascota. Solo el propietario o un Administrador pueden hacerlo."
             );
-
-            bool esAdmin = string.Equals(
-                rolAutenticado,
-                "Admin",
-                StringComparison.OrdinalIgnoreCase
-            ) || string.Equals(
-                rolAutenticado,
-                "Administrador",
-                StringComparison.OrdinalIgnoreCase
-            );
-
-            if (!esPropietario && !esAdmin)
+            if (errorAuth != null)
             {
-                return StatusCode(403, new
+                return errorAuth;
+            }
+
+            if (datos.Latitud.HasValue || datos.Longitud.HasValue)
+            {
+                var errorCoordenadas = ValidarCoordenadas(datos.Latitud, datos.Longitud);
+                if (errorCoordenadas != null)
                 {
-                    mensaje = "No tienes autorización para modificar esta mascota. Solo el propietario o un Administrador pueden hacerlo."
-                });
+                    return BadRequest(new { mensaje = errorCoordenadas });
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(datos.Name))
@@ -447,20 +500,14 @@ namespace AdoptMe.Api.Controllers
                 mascota.ImageUrl = datos.ImageUrl;
             }
 
-            // Actualización de coordenadas geográficas
+            // Actualización de coordenadas geográficas (ya validadas previamente)
             if (datos.Latitud.HasValue || datos.Longitud.HasValue)
             {
-                var errorCoordenadas = ValidarCoordenadas(datos.Latitud, datos.Longitud);
-                if (errorCoordenadas != null)
-                {
-                    return BadRequest(new { mensaje = errorCoordenadas });
-                }
-
                 mascota.Latitud = datos.Latitud;
                 mascota.Longitud = datos.Longitud;
             }
 
-            // Preservar CentroId original (no editable arbitrariamente)
+            // Preservar Id, CentroId, CreadoPorCorreo, ImagePublicId y FechaCreacion (no editables)
 
             try
             {
@@ -478,7 +525,7 @@ namespace AdoptMe.Api.Controllers
                 throw;
             }
 
-            return NoContent();
+            return Ok(mascota);
         }
 
         // PUT: api/Mascotas/1/imagen
@@ -491,19 +538,6 @@ namespace AdoptMe.Api.Controllers
             IFormFile? imagen,
             CancellationToken cancellationToken = default)
         {
-            var correoAutenticado = User.FindFirst(ClaimTypes.Email)?.Value
-                ?? User.FindFirst("email")?.Value;
-            var rolAutenticado = User.FindFirst(ClaimTypes.Role)?.Value
-                ?? User.FindFirst("role")?.Value;
-
-            if (string.IsNullOrWhiteSpace(correoAutenticado))
-            {
-                return Unauthorized(new
-                {
-                    mensaje = "No se pudo identificar al usuario autenticado a partir del token."
-                });
-            }
-
             var mascota = await _context.Mascotas.FindAsync(new object[] { id }, cancellationToken);
 
             if (mascota == null)
@@ -514,28 +548,13 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
-            bool esPropietario = string.Equals(
-                mascota.CreadoPorCorreo,
-                correoAutenticado.Trim(),
-                StringComparison.OrdinalIgnoreCase
+            var errorAuth = await ValidarAutorizacionGestionMascotaAsync(
+                mascota,
+                "No tienes autorización para modificar la imagen de esta mascota. Solo el propietario o un Administrador pueden hacerlo."
             );
-
-            bool esAdmin = string.Equals(
-                rolAutenticado,
-                "Admin",
-                StringComparison.OrdinalIgnoreCase
-            ) || string.Equals(
-                rolAutenticado,
-                "Administrador",
-                StringComparison.OrdinalIgnoreCase
-            );
-
-            if (!esPropietario && !esAdmin)
+            if (errorAuth != null)
             {
-                return StatusCode(403, new
-                {
-                    mensaje = "No tienes autorización para modificar la imagen de esta mascota. Solo el propietario o un Administrador pueden hacerlo."
-                });
+                return errorAuth;
             }
 
             if (imagen == null || imagen.Length == 0)
@@ -632,19 +651,6 @@ namespace AdoptMe.Api.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> EliminarMascota(int id)
         {
-            var correoAutenticado = User.FindFirst(ClaimTypes.Email)?.Value
-                ?? User.FindFirst("email")?.Value;
-            var rolAutenticado = User.FindFirst(ClaimTypes.Role)?.Value
-                ?? User.FindFirst("role")?.Value;
-
-            if (string.IsNullOrWhiteSpace(correoAutenticado))
-            {
-                return Unauthorized(new
-                {
-                    mensaje = "No se pudo identificar al usuario autenticado a partir del token."
-                });
-            }
-
             var mascota = await _context.Mascotas.FindAsync(id);
 
             if (mascota == null)
@@ -655,27 +661,22 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
-            bool esPropietario = string.Equals(
-                mascota.CreadoPorCorreo,
-                correoAutenticado.Trim(),
-                StringComparison.OrdinalIgnoreCase
+            var errorAuth = await ValidarAutorizacionGestionMascotaAsync(
+                mascota,
+                "No tienes autorización para eliminar esta mascota. Solo el propietario o un Administrador pueden hacerlo."
             );
-
-            bool esAdmin = string.Equals(
-                rolAutenticado,
-                "Admin",
-                StringComparison.OrdinalIgnoreCase
-            ) || string.Equals(
-                rolAutenticado,
-                "Administrador",
-                StringComparison.OrdinalIgnoreCase
-            );
-
-            if (!esPropietario && !esAdmin)
+            if (errorAuth != null)
             {
-                return StatusCode(403, new
+                return errorAuth;
+            }
+
+            // Proteger histórico referencial (DeleteBehavior.Restrict): impedir borrado si existen solicitudes
+            bool tieneSolicitudes = await _context.Solicitudes.AnyAsync(s => s.MascotaId == id);
+            if (tieneSolicitudes)
+            {
+                return Conflict(new
                 {
-                    mensaje = "No tienes autorización para eliminar esta mascota. Solo el propietario o un Administrador pueden hacerlo."
+                    mensaje = "No puedes eliminar una mascota que tiene solicitudes asociadas."
                 });
             }
 

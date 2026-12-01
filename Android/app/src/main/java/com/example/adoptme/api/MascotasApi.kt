@@ -53,7 +53,7 @@ interface MascotasApi {
     suspend fun actualizarMascota(
         @Path("id") id: Int,
         @Body mascota: MascotaDto
-    ): Response<Unit>
+    ): Response<MascotaDto>
 
     // Eliminar una mascota
     @DELETE("api/Mascotas/{id}")

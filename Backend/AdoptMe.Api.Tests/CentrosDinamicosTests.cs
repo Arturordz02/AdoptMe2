@@ -1162,6 +1162,8 @@ namespace AdoptMe.Api.Tests
         public async Task Test31_ActualizarMascota_PutNoPermiteModificarCentroId()
         {
             using var context = CreateInMemoryContext("put_mascota_centroid_db");
+            context.Usuarios.Add(new Usuario { Id = 88, Nombre = "Centro Dueño", Correo = "dueno@adoptme.pe", Rol = "Centro", PasswordHash = "hash" });
+            context.Centros.Add(new Centro { Id = 55, UsuarioId = 88, Nombre = "Centro 55", Estado = "Aprobado", Activo = true });
             var mascota = new Mascota
             {
                 Id = 1,
@@ -1186,7 +1188,7 @@ namespace AdoptMe.Api.Tests
             };
 
             var result = await controller.ActualizarMascota(1, datosUpdate);
-            Assert.IsType<NoContentResult>(result);
+            Assert.IsType<OkObjectResult>(result);
 
             var mascotaBd = await context.Mascotas.FindAsync(1);
             Assert.Equal("Nombre Actualizado", mascotaBd!.Name);

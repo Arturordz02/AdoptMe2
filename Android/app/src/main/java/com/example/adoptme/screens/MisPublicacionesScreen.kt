@@ -73,12 +73,35 @@ import com.example.adoptme.ui.theme.AdoptTextSecondary
 import com.example.adoptme.ui.theme.BorderWarm
 import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
+fun resolverMensajeErrorEdicionMascota(codigoHttp: Int): String {
+    return when (codigoHttp) {
+        400 -> "Los datos ingresados no son válidos. Revisa los campos."
+        401 -> "Tu sesión venció. Inicia sesión nuevamente."
+        403 -> "No tienes permiso para editar esta publicación o tu centro está suspendido."
+        404 -> "La publicación ya no existe en el servidor."
+        409 -> "No se pudo actualizar por un conflicto de estado."
+        else -> "Error del servidor al guardar los cambios (código $codigoHttp). Intenta nuevamente."
+    }
+}
+
+fun resolverMensajeErrorEliminacionMascota(codigoHttp: Int): String {
+    return when (codigoHttp) {
+        401 -> "Tu sesión venció. Inicia sesión nuevamente."
+        403 -> "No tienes permiso para eliminar esta publicación o tu centro está suspendido."
+        404 -> "La publicación ya no existe en el servidor."
+        409 -> "No puedes eliminar una mascota que ya tiene solicitudes asociadas."
+        else -> "Error del servidor al eliminar la publicación (código $codigoHttp). Intenta nuevamente."
+    }
+}
+
 @Composable
 fun MisPublicacionesScreen(
     publicaciones: List<Pet>,
     volver: () -> Unit,
     eliminar: (Pet) -> Unit,
     editar: ((Pet, (Boolean) -> Unit) -> Unit)? = null,
+    editarRemoto: ((Pet, (Boolean, String?) -> Unit) -> Unit)? = null,
+    eliminarRemoto: ((Pet, (Boolean, String?) -> Unit) -> Unit)? = null,
     correoActual: String = "",
     esModoSoloLectura: Boolean = false,
     onActualizar: suspend () -> Boolean = { true },
@@ -427,31 +450,40 @@ fun MisPublicacionesScreen(
                 mascotaAEditar = null
             },
             onGuardar = { mascotaActualizada, onResultado ->
-                if (editar != null) {
-                    editar(mascotaActualizada) { exito ->
-                        onResultado(exito)
-                        if (exito) {
-                            mensajeExito = if (mascotaActualizada.esRemota) {
-                                "La publicación de ${mascotaActualizada.name} fue actualizada en el servidor correctamente."
-                            } else {
-                                "La publicación de ${mascotaActualizada.name} fue actualizada localmente."
+                when {
+                    editarRemoto != null -> {
+                        editarRemoto(mascotaActualizada) { exito, errorMsg ->
+                            onResultado(exito, errorMsg)
+                            if (exito) {
+                                mensajeExito = "Publicación actualizada correctamente."
+                                mascotaAEditar = null
                             }
-                            mascotaAEditar = null
                         }
                     }
-                } else {
-                    onResultado(true)
-                    mensajeExito = "La publicación de ${mascotaActualizada.name} fue actualizada localmente."
-                    mascotaAEditar = null
+                    editar != null -> {
+                        editar(mascotaActualizada) { exito ->
+                            onResultado(exito, if (exito) null else "No se pudieron guardar los cambios en el servidor.")
+                            if (exito) {
+                                mensajeExito = "Publicación actualizada correctamente."
+                                mascotaAEditar = null
+                            }
+                        }
+                    }
+                    else -> {
+                        onResultado(false, "No hay conexión configurada con el servidor para guardar la edición.")
+                    }
                 }
             }
         )
     }
 
     if (mascotaAEliminar != null) {
+        var eliminando by remember(mascotaAEliminar) { mutableStateOf(false) }
+        var errorEliminacion by remember(mascotaAEliminar) { mutableStateOf<String?>(null) }
+
         AlertDialog(
             onDismissRequest = {
-                mascotaAEliminar = null
+                if (!eliminando) mascotaAEliminar = null
             },
             title = {
                 Text(
@@ -460,28 +492,67 @@ fun MisPublicacionesScreen(
                 )
             },
             text = {
-                Text(
-                    text = "¿Seguro que deseas eliminar la publicación de ${mascotaAEliminar!!.name}? Se retirará del catálogo y de la lista de adopción."
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "¿Seguro que deseas eliminar la publicación de ${mascotaAEliminar!!.name}? Se retirará del catálogo y de la lista de adopción."
+                    )
+                    if (errorEliminacion != null) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.errorContainer
+                        ) {
+                            Text(
+                                text = errorEliminacion!!,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                }
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        val mascotaEliminada = mascotaAEliminar!!
-                        eliminar(mascotaEliminada)
-                        mensajeExito = "La publicación de ${mascotaEliminada.name} fue eliminada correctamente."
-                        mascotaAEliminar = null
+                        if (eliminando) return@Button
+                        val objetivo = mascotaAEliminar!!
+                        if (eliminarRemoto != null) {
+                            eliminando = true
+                            errorEliminacion = null
+                            eliminarRemoto(objetivo) { exito, errorMsg ->
+                                eliminando = false
+                                if (exito) {
+                                    mensajeExito = "Publicación eliminada correctamente."
+                                    mascotaAEliminar = null
+                                } else {
+                                    errorEliminacion = errorMsg ?: "No se pudo eliminar la publicación."
+                                }
+                            }
+                        } else {
+                            eliminar(objetivo)
+                            mascotaAEliminar = null
+                        }
                     },
+                    enabled = !eliminando,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Eliminar")
+                    if (eliminando) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = MaterialTheme.colorScheme.onError,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Eliminando...")
+                    } else {
+                        Text("Eliminar")
+                    }
                 }
             },
             dismissButton = {
                 TextButton(
-                    onClick = {
-                        mascotaAEliminar = null
-                    }
+                    onClick = { if (!eliminando) mascotaAEliminar = null },
+                    enabled = !eliminando
                 ) {
                     Text("Cancelar")
                 }
@@ -498,7 +569,7 @@ fun MisPublicacionesScreen(
 fun DialogoEditarMascota(
     mascota: Pet,
     onDismiss: () -> Unit,
-    onGuardar: (Pet, (Boolean) -> Unit) -> Unit
+    onGuardar: (Pet, (Boolean, String?) -> Unit) -> Unit
 ) {
     var nombre by remember { mutableStateOf(mascota.name) }
     var especie by remember { mutableStateOf(mascota.species) }
@@ -858,10 +929,10 @@ fun DialogoEditarMascota(
                         longitud = longitud
                     )
 
-                    onGuardar(mascotaActualizada) { exito ->
+                    onGuardar(mascotaActualizada) { exito, errorMsg ->
                         guardando = false
                         if (!exito) {
-                            errorMensaje = "No se pudieron guardar los cambios en el servidor. Intenta nuevamente."
+                            errorMensaje = errorMsg ?: "No se pudieron guardar los cambios en el servidor. Intenta nuevamente."
                         }
                     }
                 },

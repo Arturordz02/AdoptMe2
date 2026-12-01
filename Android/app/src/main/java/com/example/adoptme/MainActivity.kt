@@ -61,6 +61,8 @@ import com.example.adoptme.screens.SolicitudesCentroScreen
 import com.example.adoptme.screens.construirDtoAprobacionCentro
 import com.example.adoptme.screens.construirDtoRechazoCentro
 import com.example.adoptme.screens.contarSolicitudesActivasCentro
+import com.example.adoptme.screens.resolverMensajeErrorEdicionMascota
+import com.example.adoptme.screens.resolverMensajeErrorEliminacionMascota
 import com.example.adoptme.screens.resolverMensajeErrorSolicitudCentro
 import com.example.adoptme.viewmodel.MiCentroViewModel
 import com.example.adoptme.viewmodel.AdminCentrosViewModel
@@ -180,6 +182,7 @@ class MainActivity : ComponentActivity() {
                     var recargarCatalogoTrigger by remember { mutableStateOf(0) }
                     var recargarSolicitudesTrigger by remember { mutableStateOf(0) }
                     val procesandoSolicitudIds = remember { mutableStateListOf<Int>() }
+                    val procesandoMascotaIds = remember { mutableStateListOf<Int>() }
 
                     val recargarCatalogoSuspend: suspend (Boolean) -> Boolean = { silencioso ->
                         try {
@@ -767,6 +770,7 @@ class MainActivity : ComponentActivity() {
                                             401 -> "Sesión expirada o no autorizada."
                                             403 -> "No tienes autorización para eliminar esta publicación."
                                             404 -> "La mascota no fue encontrada en el servidor."
+                                            409 -> "No puedes eliminar una mascota que ya tiene solicitudes asociadas."
                                             else -> "No se pudo eliminar en el servidor (Código: ${respuesta.code()})."
                                         }
                                         Toast.makeText(applicationContext, errorMsg, Toast.LENGTH_LONG).show()
@@ -777,6 +781,82 @@ class MainActivity : ComponentActivity() {
                             }
                         } else {
                             aplicarEliminarMascotaLocal()
+                        }
+                    }
+
+                    val manejarEditarMascotaCentro: (Pet, (Boolean, String?) -> Unit) -> Unit = { mascotaEditada, onResultado ->
+                        if (mascotaEditada.id <= 0 || !mascotaEditada.esRemota) {
+                            onResultado(false, "La publicación no está sincronizada con el servidor.")
+                        } else if (procesandoMascotaIds.contains(mascotaEditada.id)) {
+                            onResultado(false, "Operación en curso, espera un momento.")
+                        } else {
+                            procesandoMascotaIds.add(mascotaEditada.id)
+                            coroutineScope.launch {
+                                try {
+                                    val dto = mascotaEditada.toDto()
+                                    val respuesta = RetrofitClient.mascotasApi.actualizarMascota(mascotaEditada.id, dto)
+                                    if (respuesta.isSuccessful) {
+                                        val finalPet = respuesta.body()?.toPet() ?: mascotaEditada
+                                        val idx = mascotas.indexOfFirst { it.id == finalPet.id && it.esRemota }
+                                        if (idx != -1) mascotas[idx] = finalPet
+                                        val idxPub = mascotasPublicadas.indexOfFirst { it.id == finalPet.id && it.esRemota }
+                                        if (idxPub != -1) mascotasPublicadas[idxPub] = finalPet
+                                        val idxFav = mascotasFavoritas.indexOfFirst { it.id == finalPet.id && it.esRemota }
+                                        if (idxFav != -1) mascotasFavoritas[idxFav] = finalPet
+                                        if (mascotaSeleccionada?.id == finalPet.id && mascotaSeleccionada?.esRemota == true) {
+                                            mascotaSeleccionada = finalPet
+                                        }
+                                        almacenamientoMascotas.guardarMascotas(mascotasPublicadas)
+                                        recargarCatalogoTrigger++
+                                        Toast.makeText(applicationContext, "Publicación actualizada correctamente.", Toast.LENGTH_SHORT).show()
+                                        onResultado(true, null)
+                                    } else {
+                                        val msg = resolverMensajeErrorEdicionMascota(respuesta.code())
+                                        onResultado(false, msg)
+                                    }
+                                } catch (e: Exception) {
+                                    onResultado(false, "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.")
+                                } finally {
+                                    procesandoMascotaIds.remove(mascotaEditada.id)
+                                }
+                            }
+                        }
+                    }
+
+                    val manejarEliminarMascotaCentro: (Pet, (Boolean, String?) -> Unit) -> Unit = { mascota, onResultado ->
+                        if (mascota.id <= 0 || !mascota.esRemota) {
+                            onResultado(false, "La publicación no está sincronizada con el servidor.")
+                        } else if (procesandoMascotaIds.contains(mascota.id)) {
+                            onResultado(false, "Operación en curso, espera un momento.")
+                        } else {
+                            procesandoMascotaIds.add(mascota.id)
+                            coroutineScope.launch {
+                                try {
+                                    val respuesta = RetrofitClient.mascotasApi.eliminarMascota(mascota.id)
+                                    if (respuesta.isSuccessful) {
+                                        mascotasPublicadas.removeAll { it.id == mascota.id && it.esRemota }
+                                        mascotas.removeAll { it.id == mascota.id && it.esRemota }
+                                        mascotasFavoritas.removeAll { it.id == mascota.id && it.esRemota }
+                                        if (mascotaSeleccionada?.id == mascota.id && mascotaSeleccionada?.esRemota == true) {
+                                            mascotaSeleccionada = null
+                                        }
+                                        almacenamientoMascotas.eliminarMascota(
+                                            mascota = mascota,
+                                            mascotasRestantes = mascotasPublicadas
+                                        )
+                                        recargarCatalogoTrigger++
+                                        Toast.makeText(applicationContext, "Publicación eliminada correctamente.", Toast.LENGTH_SHORT).show()
+                                        onResultado(true, null)
+                                    } else {
+                                        val msg = resolverMensajeErrorEliminacionMascota(respuesta.code())
+                                        onResultado(false, msg)
+                                    }
+                                } catch (e: Exception) {
+                                    onResultado(false, "Error de conexión al eliminar la publicación. Inténtalo nuevamente.")
+                                } finally {
+                                    procesandoMascotaIds.remove(mascota.id)
+                                }
+                            }
                         }
                     }
 
@@ -1189,6 +1269,8 @@ class MainActivity : ComponentActivity() {
                                     publicaciones = mascotasDelCentro,
                                     volver = { mostrarMisPublicacionesCentro = false },
                                     eliminar = manejarEliminarMascotaAdmin,
+                                    editarRemoto = manejarEditarMascotaCentro,
+                                    eliminarRemoto = manejarEliminarMascotaCentro,
                                     correoActual = correoSesionActiva,
                                     esModoSoloLectura = esSuspendido,
                                     onActualizar = { recargarCatalogoSuspend(true) }
