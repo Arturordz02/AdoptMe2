@@ -40,15 +40,42 @@ object RetrofitClient {
     // Permitimos inyectar las Preferencias para leer el token
     var preferencias: Preferencias? = null
 
-    // Este interceptor atrapa la petición y le pega el Token JWT
-    private val authInterceptor = Interceptor { chain ->
-        val requestBuilder = chain.request().newBuilder()
-        val token = preferencias?.obtenerTokenSesionActiva()
+    // Callback global ante HTTP 401 en peticiones autenticadas (token vencido en servidor)
+    @Volatile
+    var onSesionExpirada401: (() -> Unit)? = null
 
-        if (!token.isNullOrBlank()) {
+    /**
+     * Determina si una respuesta HTTP debe activar el cierre global por token vencido.
+     * Excluye 403/404/409/500, errores sin token o intentos de login/registro con credenciales inválidas.
+     */
+    fun debeDispararCierrePor401(
+        codigoHttp: Int,
+        rutaUrl: String,
+        teniaTokenAutenticado: Boolean
+    ): Boolean {
+        if (codigoHttp != 401 || !teniaTokenAutenticado) return false
+        val rutaLower = rutaUrl.lowercase()
+        if (rutaLower.contains("/api/usuarios/login") || rutaLower.contains("/api/usuarios/registro")) {
+            return false
+        }
+        return true
+    }
+
+    // Este interceptor atrapa la petición, pega el Token JWT y detecta 401 global
+    private val authInterceptor = Interceptor { chain ->
+        val request = chain.request()
+        val requestBuilder = request.newBuilder()
+        val token = preferencias?.obtenerTokenSesionActiva()
+        val teniaToken = !token.isNullOrBlank()
+
+        if (teniaToken) {
             requestBuilder.addHeader("Authorization", "Bearer $token")
         }
-        chain.proceed(requestBuilder.build())
+        val response = chain.proceed(requestBuilder.build())
+        if (debeDispararCierrePor401(response.code, request.url.encodedPath, teniaToken)) {
+            onSesionExpirada401?.invoke()
+        }
+        response
     }
 
     private val logging = HttpLoggingInterceptor().apply {

@@ -9,7 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -17,6 +20,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.adoptme.session.GestorInactividadSesion
+import com.example.adoptme.session.MotivoCierreSesion
+import kotlinx.coroutines.delay
 import com.example.adoptme.api.RetrofitClient
 import com.example.adoptme.database.AdoptMeDatabase
 import com.example.adoptme.datastore.CatalogoDataStore
@@ -61,6 +73,13 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    private var gestorInactividadRef: GestorInactividadSesion? = null
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        gestorInactividadRef?.registrarActividad()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -69,6 +88,8 @@ class MainActivity : ComponentActivity() {
         val almacenamientoApp = AppStorage(applicationContext)
         val preferencias = Preferencias(applicationContext)
         val catalogoDataStore = CatalogoDataStore.obtenerInstancia(applicationContext)
+        val gestorInactividad = GestorInactividadSesion(preferencias)
+        gestorInactividadRef = gestorInactividad
 
         // Conectar Retrofit con SharedPreferences para usar el Token JWT
         // La URL base es establecida determinísticamente por BuildConfig.BASE_URL (Render por defecto)
@@ -78,9 +99,13 @@ class MainActivity : ComponentActivity() {
         almacenamientoApp.migrarDatosAntiguosSiExisten()
         preferencias.migrarPreferenciasAntiguasSiExisten()
 
+        // Evaluar inactividad ANTES de restaurar la sesión para no exponer pantallas privadas
+        gestorInactividad.evaluarExpiracionAlRestaurar()
+
         setContent {
             val coroutineScope = rememberCoroutineScope()
             // 2. Estados globales de sesión (con persistencia segura)
+            var avisoExpiracionSesion by remember { mutableStateOf(gestorInactividad.consumirAvisoCierre()) }
             var tokenSesion by remember { mutableStateOf<String?>(preferencias.obtenerTokenSesionActiva()) }
             var correoSesionActiva by remember { mutableStateOf(preferencias.obtenerCorreoSesionActiva() ?: "") }
             var rolUsuario by remember { mutableStateOf<String?>(preferencias.obtenerRolSesionActiva()) }
@@ -122,6 +147,18 @@ class MainActivity : ComponentActivity() {
                 colorPrincipal = colorSeleccionado,
                 tamanoTexto = tamanoTextoSeleccionado
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    awaitPointerEvent(PointerEventPass.Initial)
+                                    gestorInactividad.registrarActividad()
+                                }
+                            }
+                        }
+                ) {
                 Surface {
                     // 5. Listas reactivas principales (fuente única de verdad)
                     val mascotasPublicadas = remember {
@@ -866,47 +903,95 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // 9. Cierre de sesión seguro: limpia listas en memoria sin borrar persistencia
+                    // 9. Cierre de sesión centralizado (manual, inactividad o HTTP 401)
+                    val ejecutarCierreSesionCentral: (MotivoCierreSesion) -> Unit = { motivo ->
+                        if (gestorInactividad.registrarCierreSesion(motivo)) {
+                            avisoExpiracionSesion = gestorInactividad.consumirAvisoCierre()
+
+                            mascotasFavoritas.clear()
+                            mascotasVisitadas.clear()
+                            notificaciones.clear()
+                            solicitudesAdopcion.clear()
+                            mensajesChatActuales.clear()
+                            tokenSesion = null
+                            correoSesionActiva = ""
+                            rolUsuario = null
+                            idCentroActivo = null
+                            estadoCentroActivo = null
+                            centroActivoFlag = false
+                            centroDemostrativoFlag = false
+                            mostrarPublicarMascotaCentro = false
+                            mostrarMisPublicacionesCentro = false
+                            mostrarSolicitudesCentro = false
+                            errorSolicitudesCentro = null
+                            procesandoSolicitudCentroId = null
+                            mensajeEventoSolicitudesCentro = null
+                            usuarioActualSesion = null
+                            mascotaSeleccionada = null
+                            mostrarPantallaAdopcion = false
+                            idCentroSeleccionado = 0
+                            nombreCentroSeleccionado = ""
+                            correoCentroSeleccionado = ""
+                            correoAdoptanteSeleccionado = ""
+                            chatAbiertoCentro = false
+
+                            temaSeleccionado = Preferencias.TEMA_SISTEMA
+                            colorSeleccionado = Preferencias.COLOR_VERDE
+                            tamanoTextoSeleccionado = Preferencias.TEXTO_NORMAL
+                            mascotaPreferida = Preferencias.MASCOTA_TODAS
+                            ubicacionPreferida = Preferencias.UBICACION_TODAS
+                            ordenPredeterminado = Preferencias.ORDEN_RECIENTES
+                            soloDisponibles = false
+                            notificarNuevasMascotas = true
+                            notificarAdopciones = true
+                            notificarMensajes = true
+
+                            gestorInactividad.finalizarCicloCierre()
+                        }
+                    }
+
                     val manejarCerrarSesion: () -> Unit = {
-                        preferencias.limpiarSesionActiva()
+                        ejecutarCierreSesionCentral(MotivoCierreSesion.MANUAL)
+                    }
 
-                        mascotasFavoritas.clear()
-                        mascotasVisitadas.clear()
-                        notificaciones.clear()
-                        solicitudesAdopcion.clear()
-                        mensajesChatActuales.clear()
-                        tokenSesion = null
-                        correoSesionActiva = ""
-                        rolUsuario = null
-                        idCentroActivo = null
-                        estadoCentroActivo = null
-                        centroActivoFlag = false
-                        centroDemostrativoFlag = false
-                        mostrarPublicarMascotaCentro = false
-                        mostrarMisPublicacionesCentro = false
-                        mostrarSolicitudesCentro = false
-                        errorSolicitudesCentro = null
-                        procesandoSolicitudCentroId = null
-                        mensajeEventoSolicitudesCentro = null
-                        usuarioActualSesion = null
-                        mascotaSeleccionada = null
-                        mostrarPantallaAdopcion = false
-                        idCentroSeleccionado = 0
-                        nombreCentroSeleccionado = ""
-                        correoCentroSeleccionado = ""
-                        correoAdoptanteSeleccionado = ""
-                        chatAbiertoCentro = false
+                    // Conectar interceptor HTTP 401 global hacia el cierre centralizado
+                    DisposableEffect(Unit) {
+                        RetrofitClient.onSesionExpirada401 = {
+                            runOnUiThread {
+                                ejecutarCierreSesionCentral(MotivoCierreSesion.TOKEN_VENCIDO)
+                            }
+                        }
+                        onDispose {
+                            RetrofitClient.onSesionExpirada401 = null
+                        }
+                    }
 
-                        temaSeleccionado = Preferencias.TEMA_SISTEMA
-                        colorSeleccionado = Preferencias.COLOR_VERDE
-                        tamanoTextoSeleccionado = Preferencias.TEXTO_NORMAL
-                        mascotaPreferida = Preferencias.MASCOTA_TODAS
-                        ubicacionPreferida = Preferencias.UBICACION_TODAS
-                        ordenPredeterminado = Preferencias.ORDEN_RECIENTES
-                        soloDisponibles = false
-                        notificarNuevasMascotas = true
-                        notificarAdopciones = true
-                        notificarMensajes = true
+                    // Verificar inactividad al regresar de segundo plano o desbloquear el teléfono
+                    val lifecycleOwner = LocalLifecycleOwner.current
+                    DisposableEffect(lifecycleOwner, rolUsuario) {
+                        val observer = LifecycleEventObserver { _, event ->
+                            if (event == Lifecycle.Event.ON_RESUME && rolUsuario != null) {
+                                if (gestorInactividad.verificarExpiracionActual()) {
+                                    ejecutarCierreSesionCentral(MotivoCierreSesion.INACTIVIDAD)
+                                }
+                            }
+                        }
+                        lifecycleOwner.lifecycle.addObserver(observer)
+                        onDispose {
+                            lifecycleOwner.lifecycle.removeObserver(observer)
+                        }
+                    }
+
+                    // Temporizador único mientras exista sesión activa (Adoptante, Centro o Admin)
+                    LaunchedEffect(rolUsuario) {
+                        while (rolUsuario != null) {
+                            if (gestorInactividad.verificarExpiracionActual()) {
+                                ejecutarCierreSesionCentral(MotivoCierreSesion.INACTIVIDAD)
+                                break
+                            }
+                            val esperaMs = gestorInactividad.tiempoRestanteMs().coerceAtLeast(1000L)
+                            delay(esperaMs)
+                        }
                     }
 
                     // 10. Navegación principal por roles
@@ -938,6 +1023,8 @@ class MainActivity : ComponentActivity() {
                                             centroActivo = centroActivo,
                                             esDemostrativo = esDemostrativo
                                         )
+                                        gestorInactividad.inicializarAlIniciarSesion()
+                                        avisoExpiracionSesion = null
                                         idCentroActivo = centroId
                                         estadoCentroActivo = estadoCentro
                                         centroActivoFlag = centroActivo
@@ -998,6 +1085,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     usuariosRegistrados = usuariosRegistrados,
                                     mensajeExitoInicial = mensajeExitoRegistro,
+                                    mensajeAvisoInicial = avisoExpiracionSesion,
                                     correoInicial = correoRegistrado
                                 )
                             }
@@ -1304,6 +1392,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
+                }
                 }
             }
         }

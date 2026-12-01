@@ -84,6 +84,7 @@ fun PantallaInicioSesion(
     irARegistro: () -> Unit = {},
     usuariosRegistrados: List<UsuarioRegistrado> = emptyList(),
     mensajeExitoInicial: String? = null,
+    mensajeAvisoInicial: String? = null,
     correoInicial: String = "",
     modifier: Modifier = Modifier
 ) {
@@ -92,6 +93,7 @@ fun PantallaInicioSesion(
     var contrasenaVisible by remember { mutableStateOf(false) }
     var mensajeError by remember { mutableStateOf("") }
     var mensajeExito by remember(mensajeExitoInicial) { mutableStateOf(mensajeExitoInicial) }
+    var mensajeAviso by remember(mensajeAvisoInicial) { mutableStateOf(mensajeAvisoInicial) }
     val coroutineScope = rememberCoroutineScope()
     var iniciandoSesion by remember { mutableStateOf(false) }
     var mostrarDialogoTerminos by remember { mutableStateOf(false) }
@@ -294,6 +296,29 @@ fun PantallaInicioSesion(
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
+
+                if (!mensajeAviso.isNullOrBlank()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "⏳ $mensajeAviso",
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
 
                 if (!mensajeExito.isNullOrEmpty()) {
                     Surface(

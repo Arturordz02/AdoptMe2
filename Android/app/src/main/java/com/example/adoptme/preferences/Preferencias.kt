@@ -375,7 +375,16 @@ class Preferencias(
             .remove("sesion_estado_centro")
             .remove("sesion_centro_activo")
             .remove("sesion_es_demostrativo")
+            .remove("sesion_ultima_actividad_ms")
             .apply()
+    }
+
+    fun guardarUltimaActividad(timestampMs: Long) {
+        preferencias.edit().putLong("sesion_ultima_actividad_ms", timestampMs).apply()
+    }
+
+    fun obtenerUltimaActividad(): Long {
+        return preferencias.getLong("sesion_ultima_actividad_ms", 0L)
     }
 
     // =========================================================
