@@ -45,6 +45,11 @@ import com.example.adoptme.screens.PantallaInicioSesion
 import com.example.adoptme.screens.PantallaPrincipalAdoptante
 import com.example.adoptme.screens.PantallaPublicarMascota
 import com.example.adoptme.screens.PantallaRegistro
+import com.example.adoptme.screens.SolicitudesCentroScreen
+import com.example.adoptme.screens.construirDtoAprobacionCentro
+import com.example.adoptme.screens.construirDtoRechazoCentro
+import com.example.adoptme.screens.contarSolicitudesActivasCentro
+import com.example.adoptme.screens.resolverMensajeErrorSolicitudCentro
 import com.example.adoptme.viewmodel.MiCentroViewModel
 import com.example.adoptme.viewmodel.AdminCentrosViewModel
 import com.example.adoptme.model.UsuarioRegistrado
@@ -85,6 +90,11 @@ class MainActivity : ComponentActivity() {
             var centroDemostrativoFlag by remember { mutableStateOf(preferencias.esCentroDemostrativoSesionActiva()) }
             var mostrarPublicarMascotaCentro by remember { mutableStateOf(false) }
             var mostrarMisPublicacionesCentro by remember { mutableStateOf(false) }
+            var mostrarSolicitudesCentro by remember { mutableStateOf(false) }
+            var cargandoSolicitudesCentro by remember { mutableStateOf(false) }
+            var errorSolicitudesCentro by remember { mutableStateOf<String?>(null) }
+            var procesandoSolicitudCentroId by remember { mutableStateOf<Int?>(null) }
+            var mensajeEventoSolicitudesCentro by remember { mutableStateOf<String?>(null) }
 
             val usuariosRegistrados = remember { mutableStateListOf<UsuarioRegistrado>() }
             var usuarioActualSesion by remember { mutableStateOf<UsuarioRegistrado?>(null) }
@@ -222,6 +232,24 @@ class MainActivity : ComponentActivity() {
                                     }
                                 } catch (e: Exception) {
                                     Log.e("ADOPTME_SOLICITUDES", "Error al consultar mis solicitudes", e)
+                                }
+                            } else if (rolUsuario == "Centro") {
+                                cargandoSolicitudesCentro = true
+                                errorSolicitudesCentro = null
+                                try {
+                                    val respuesta = RetrofitClient.solicitudesApi.obtenerSolicitudesCentro()
+                                    if (respuesta.isSuccessful && respuesta.body() != null) {
+                                        val remotas = respuesta.body()!!.map { it.toDomain() }
+                                        solicitudesAdopcion.clear()
+                                        solicitudesAdopcion.addAll(remotas.distinctBy { it.id })
+                                    } else {
+                                        errorSolicitudesCentro = resolverMensajeErrorSolicitudCentro(respuesta.code())
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e("ADOPTME_SOLICITUDES", "Error al consultar solicitudes del centro", e)
+                                    errorSolicitudesCentro = "No se pudo conectar con el servidor para cargar tus solicitudes."
+                                } finally {
+                                    cargandoSolicitudesCentro = false
                                 }
                             }
                         }
@@ -856,6 +884,10 @@ class MainActivity : ComponentActivity() {
                         centroDemostrativoFlag = false
                         mostrarPublicarMascotaCentro = false
                         mostrarMisPublicacionesCentro = false
+                        mostrarSolicitudesCentro = false
+                        errorSolicitudesCentro = null
+                        procesandoSolicitudCentroId = null
+                        mensajeEventoSolicitudesCentro = null
                         usuarioActualSesion = null
                         mascotaSeleccionada = null
                         mostrarPantallaAdopcion = false
@@ -1018,10 +1050,18 @@ class MainActivity : ComponentActivity() {
                                         recargarCatalogoTrigger++
                                         mostrarPublicarMascotaCentro = false
                         mostrarMisPublicacionesCentro = false
+                        mostrarSolicitudesCentro = false
+                        errorSolicitudesCentro = null
+                        procesandoSolicitudCentroId = null
+                        mensajeEventoSolicitudesCentro = null
                                     },
                                     volver = {
                                         mostrarPublicarMascotaCentro = false
                         mostrarMisPublicacionesCentro = false
+                        mostrarSolicitudesCentro = false
+                        errorSolicitudesCentro = null
+                        procesandoSolicitudCentroId = null
+                        mensajeEventoSolicitudesCentro = null
                                         estadoCentroActivo = preferencias.obtenerEstadoCentroSesionActiva()
                                         centroActivoFlag = preferencias.esCentroActivoSesionActiva()
                                     }
@@ -1038,6 +1078,85 @@ class MainActivity : ComponentActivity() {
                                     eliminar = manejarEliminarMascotaAdmin,
                                     correoActual = correoSesionActiva,
                                     esModoSoloLectura = esSuspendido
+                                )
+                            } else if (mostrarSolicitudesCentro) {
+                                val idCentroReal = idCentroActivo ?: idCentroSeleccionado
+                                val mascotasDelCentro = mascotas.filter {
+                                    it.centroId == idCentroReal || (it.creadoPorCorreo.isNotBlank() && it.creadoPorCorreo.equals(correoSesionActiva, ignoreCase = true))
+                                }
+                                SolicitudesCentroScreen(
+                                    solicitudes = solicitudesAdopcion,
+                                    mascotasCentro = mascotasDelCentro,
+                                    cargando = cargandoSolicitudesCentro,
+                                    errorCarga = errorSolicitudesCentro,
+                                    procesandoSolicitudId = procesandoSolicitudCentroId,
+                                    mensajeEvento = mensajeEventoSolicitudesCentro,
+                                    onConsumirMensajeEvento = { mensajeEventoSolicitudesCentro = null },
+                                    onRecargar = { recargarSolicitudesTrigger++ },
+                                    onAprobar = { solicitud ->
+                                        if (procesandoSolicitudCentroId == null) {
+                                            procesandoSolicitudCentroId = solicitud.id
+                                            coroutineScope.launch {
+                                                try {
+                                                    val resp = RetrofitClient.solicitudesApi.actualizarEstadoSolicitudCentro(
+                                                        solicitud.id,
+                                                        construirDtoAprobacionCentro()
+                                                    )
+                                                    if (resp.isSuccessful && resp.body() != null) {
+                                                        val actualizada = resp.body()!!.toDomain()
+                                                        val idx = solicitudesAdopcion.indexOfFirst { it.id == solicitud.id }
+                                                        if (idx != -1) solicitudesAdopcion[idx] = actualizada
+                                                        recargarSolicitudesTrigger++
+                                                        recargarCatalogoTrigger++
+                                                        mensajeEventoSolicitudesCentro = "Solicitud aprobada. La mascota pasó a \"En proceso\"."
+                                                    } else if (resp.code() == 401) {
+                                                        manejarCerrarSesion()
+                                                    } else {
+                                                        mensajeEventoSolicitudesCentro = resolverMensajeErrorSolicitudCentro(resp.code())
+                                                        if (resp.code() == 409) {
+                                                            recargarSolicitudesTrigger++
+                                                        }
+                                                    }
+                                                } catch (e: Exception) {
+                                                    mensajeEventoSolicitudesCentro = "Error de red al aprobar la solicitud. Intenta nuevamente."
+                                                } finally {
+                                                    procesandoSolicitudCentroId = null
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onRechazar = { solicitud, motivo ->
+                                        if (procesandoSolicitudCentroId == null) {
+                                            procesandoSolicitudCentroId = solicitud.id
+                                            coroutineScope.launch {
+                                                try {
+                                                    val resp = RetrofitClient.solicitudesApi.actualizarEstadoSolicitudCentro(
+                                                        solicitud.id,
+                                                        construirDtoRechazoCentro(motivo)
+                                                    )
+                                                    if (resp.isSuccessful && resp.body() != null) {
+                                                        val actualizada = resp.body()!!.toDomain()
+                                                        val idx = solicitudesAdopcion.indexOfFirst { it.id == solicitud.id }
+                                                        if (idx != -1) solicitudesAdopcion[idx] = actualizada
+                                                        recargarSolicitudesTrigger++
+                                                        mensajeEventoSolicitudesCentro = "Solicitud rechazada y motivo registrado."
+                                                    } else if (resp.code() == 401) {
+                                                        manejarCerrarSesion()
+                                                    } else {
+                                                        mensajeEventoSolicitudesCentro = resolverMensajeErrorSolicitudCentro(resp.code())
+                                                        if (resp.code() == 409) {
+                                                            recargarSolicitudesTrigger++
+                                                        }
+                                                    }
+                                                } catch (e: Exception) {
+                                                    mensajeEventoSolicitudesCentro = "Error de red al rechazar la solicitud. Intenta nuevamente."
+                                                } finally {
+                                                    procesandoSolicitudCentroId = null
+                                                }
+                                            }
+                                        }
+                                    },
+                                    volver = { mostrarSolicitudesCentro = false }
                                 )
                             } else if (chatAbiertoCentro) {
                                 PantallaChat(
@@ -1078,6 +1197,10 @@ class MainActivity : ComponentActivity() {
                                     onVerPublicaciones = {
                                         mostrarMisPublicacionesCentro = true
                                     },
+                                    onVerSolicitudes = {
+                                        mostrarSolicitudesCentro = true
+                                    },
+                                    cantidadSolicitudesPendientes = contarSolicitudesActivasCentro(solicitudesAdopcion),
                                     onVerEstadoPendiente = {
                                         estadoCentroActivo = "Pendiente"
                                     },

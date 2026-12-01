@@ -39,6 +39,7 @@ fun SolicitudResponseDto.toDomain(): AdoptionRequest {
         reason = this.reason?.takeIf { it != "null" } ?: "",
         status = if (this.status.isNullOrBlank() || this.status == "null") "Pendiente" else this.status,
         id = this.id,
-        observacion = this.observacion?.takeIf { it != "null" }
+        observacion = this.observacion?.takeIf { it != "null" },
+        fechaSolicitud = this.fechaSolicitud?.takeIf { it != "null" } ?: ""
     )
 }

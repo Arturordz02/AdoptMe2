@@ -51,4 +51,21 @@ interface SolicitudesApi {
         @Path("id") id: Int,
         @Body request: ActualizarEstadoSolicitudRequestDto
     ): Response<SolicitudResponseDto>
+
+    /**
+     * Consultar las solicitudes de adopción de las mascotas del centro autenticado (GET /api/Solicitudes/centro).
+     * Exclusivo para usuarios con rol Centro aprobado y activo.
+     */
+    @GET("api/Solicitudes/centro")
+    suspend fun obtenerSolicitudesCentro(): Response<List<SolicitudResponseDto>>
+
+    /**
+     * Aprobar o rechazar una solicitud correspondiente a una mascota del centro autenticado
+     * (PUT /api/Solicitudes/centro/{id}/estado).
+     */
+    @PUT("api/Solicitudes/centro/{id}/estado")
+    suspend fun actualizarEstadoSolicitudCentro(
+        @Path("id") id: Int,
+        @Body request: ActualizarEstadoSolicitudRequestDto
+    ): Response<SolicitudResponseDto>
 }

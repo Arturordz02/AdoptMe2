@@ -55,6 +55,23 @@ import com.example.adoptme.preferences.Preferencias
 import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import kotlinx.coroutines.launch
 
+/**
+ * Resuelve la etiqueta y el texto de observación a mostrar al adoptante, o null si no hay contenido.
+ */
+fun resolverBloqueObservacionAdoptante(
+    estado: String,
+    observacion: String?
+): Pair<String, String>? {
+    val texto = observacion?.trim()
+    if (texto.isNullOrEmpty()) return null
+    val etiqueta = if (estado.equals("Rechazada", ignoreCase = true)) {
+        "Motivo del rechazo"
+    } else {
+        "Observación del centro"
+    }
+    return etiqueta to texto
+}
+
 @Composable
 fun PantallaPerfil(
     solicitudes: List<AdoptionRequest>,
@@ -582,6 +599,42 @@ fun PantallaPerfil(
                                         color = if (solicitud.id > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
+                                }
+                            }
+
+                            resolverBloqueObservacionAdoptante(
+                                estado = solicitud.status,
+                                observacion = solicitud.observacion
+                            )?.let { (etiquetaObs, textoObs) ->
+                                val esRechazo = solicitud.status.equals("Rechazada", ignoreCase = true)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (esRechazo) {
+                                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+                                    } else {
+                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Text(
+                                            text = etiquetaObs,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (esRechazo) {
+                                                MaterialTheme.colorScheme.error
+                                            } else {
+                                                MaterialTheme.colorScheme.onSecondaryContainer
+                                            }
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = textoObs,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
                                 }
                             }
                         }

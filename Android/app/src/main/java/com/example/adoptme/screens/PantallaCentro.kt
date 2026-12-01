@@ -108,6 +108,8 @@ fun PantallaCentro(
     idCentroActualInicial: Int = 0,
     onPublicarMascota: () -> Unit = {},
     onVerPublicaciones: () -> Unit = {},
+    onVerSolicitudes: () -> Unit = {},
+    cantidadSolicitudesPendientes: Int = 0,
     onVerEstadoPendiente: () -> Unit = {},
     mascotasTotales: List<Pet> = emptyList(),
     viewModel: MiCentroViewModel = remember { MiCentroViewModel() },
@@ -542,6 +544,84 @@ fun PantallaCentro(
                                 resaltar = totalNoLeidosCentro > 0,
                                 modifier = Modifier.weight(1f)
                             )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // ACCESO DIRECTO A BANDEJA DE SOLICITUDES DEL CENTRO
+                        Card(
+                            onClick = onVerSolicitudes,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (cantidadSolicitudesPendientes > 0) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                }
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                if (cantidadSolicitudesPendientes > 0) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                }
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "📋 Solicitudes de adopción",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (cantidadSolicitudesPendientes > 0) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
+                                    )
+                                    Text(
+                                        text = if (cantidadSolicitudesPendientes > 0) {
+                                            "$cantidadSolicitudesPendientes solicitud(es) por atender"
+                                        } else {
+                                            "Consulta y gestiona las solicitudes de tus mascotas"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (cantidadSolicitudesPendientes > 0) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (cantidadSolicitudesPendientes > 0) {
+                                        AdoptOrange
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                ) {
+                                    Text(
+                                        text = if (cantidadSolicitudesPendientes > 0) "$cantidadSolicitudesPendientes" else "Abrir",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (cantidadSolicitudesPendientes > 0) {
+                                            Color.White
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))

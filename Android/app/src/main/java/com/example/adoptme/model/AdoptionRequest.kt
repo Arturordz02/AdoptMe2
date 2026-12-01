@@ -15,5 +15,6 @@ data class AdoptionRequest(
     val reason: String = "",
     val status: String = "Pendiente",
     val id: Int = 0,
-    val observacion: String? = null
+    val observacion: String? = null,
+    val fechaSolicitud: String = ""
 )
