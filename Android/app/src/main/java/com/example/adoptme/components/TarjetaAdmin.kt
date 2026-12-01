@@ -362,7 +362,9 @@ fun TarjetaSolicitudAdmin(
 @Composable
 fun TarjetaMascotaAdmin(
     mascota: Pet,
-    esDeUsuario: Boolean,
+    esDeUsuario: Boolean = false,
+    puedeEliminar: Boolean = esDeUsuario,
+    procesando: Boolean = false,
     verDetalle: () -> Unit,
     cambiarEstado: () -> Unit,
     eliminar: (() -> Unit)? = null,
@@ -470,18 +472,24 @@ fun TarjetaMascotaAdmin(
 
                     Button(
                         onClick = cambiarEstado,
+                        enabled = !procesando,
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = AdoptOrange),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Estado", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (procesando) "Procesando..." else "Estado",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
-                if (esDeUsuario && eliminar != null) {
+                if ((puedeEliminar || esDeUsuario) && eliminar != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = eliminar,
+                        enabled = !procesando,
                         shape = RoundedCornerShape(10.dp),
                         border = BorderStroke(1.dp, StatusRedText.copy(alpha = 0.5f)),
                         colors = ButtonDefaults.outlinedButtonColors(

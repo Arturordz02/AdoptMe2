@@ -79,6 +79,7 @@ fun PantallaPerfil(
     usuarioActual: UsuarioRegistrado? = null,
     abrirPublicaciones: () -> Unit = {},
     publicarMascota: () -> Unit = {},
+    permitirPublicaciones: Boolean = false,
     abrirConsumoResponsable: () -> Unit = {},
     abrirPreferencias: () -> Unit = {},
     onActualizarSolicitudes: suspend () -> Boolean = { true },
@@ -302,48 +303,49 @@ fun PantallaPerfil(
                 }
             }
 
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
+            if (permitirPublicaciones) {
+                Spacer(
+                    modifier = Modifier.height(10.dp)
+                )
 
-            Button(
-                onClick = publicarMascota,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_paw),
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp).size(18.dp)
-                    )
-                    Text(
-                        text = "Publicar mascota",
-                        fontWeight = FontWeight.Bold
-                    )
+                Button(
+                    onClick = publicarMascota,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_paw),
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp).size(18.dp)
+                        )
+                        Text(
+                            text = "Publicar mascota",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-            }
 
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
+                Spacer(
+                    modifier = Modifier.height(10.dp)
+                )
 
-            // NUEVO BOTÓN
-            OutlinedButton(
-                onClick = abrirPublicaciones,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_paw),
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp).size(18.dp)
-                    )
-                    Text(
-                        text = "Mis publicaciones",
-                        fontWeight = FontWeight.Bold
-                    )
+                OutlinedButton(
+                    onClick = abrirPublicaciones,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_paw),
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp).size(18.dp)
+                        )
+                        Text(
+                            text = "Mis publicaciones",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 

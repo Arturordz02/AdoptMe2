@@ -60,6 +60,7 @@ import com.example.adoptme.R
 import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.DialogoExplicacionUbicacion
 import com.example.adoptme.components.DialogoTestCompatibilidad
+import com.example.adoptme.components.ImagenMascotaRemota
 import com.example.adoptme.components.TarjetaMascota
 import com.example.adoptme.entity.MascotaVisitadaEntity
 import com.example.adoptme.location.LocationHelper
@@ -296,6 +297,7 @@ private fun PildoraCompatibilidad(
 fun SeccionMascotasVisitadas(
     mascotasVisitadas: List<MascotaVisitadaEntity>,
     onMascotaClick: (MascotaVisitadaEntity) -> Unit,
+    imagenesPorMascotaId: Map<Int, String?> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     if (mascotasVisitadas.isEmpty()) return
@@ -345,6 +347,7 @@ fun SeccionMascotasVisitadas(
                 items(mascotasVisitadas, key = { "${it.correoUsuario}_${it.mascotaId}" }) { item ->
                     TarjetaMascotaVisitada(
                         item = item,
+                        imageUrl = imagenesPorMascotaId[item.mascotaId],
                         onClick = { onMascotaClick(item) }
                     )
                 }
@@ -353,9 +356,39 @@ fun SeccionMascotasVisitadas(
     }
 }
 
+sealed class FuenteImagenMascotaVisitada {
+    data class Remota(val url: String, val fallbackResId: Int) : FuenteImagenMascotaVisitada()
+    data class Local(val resId: Int) : FuenteImagenMascotaVisitada()
+}
+
+fun resolverFuenteImagenMascotaVisitada(
+    imageUrl: String?,
+    imagenResId: Int,
+    especie: String
+): FuenteImagenMascotaVisitada {
+    val fallback = if (imagenResId != 0) {
+        imagenResId
+    } else {
+        when (especie.trim().lowercase()) {
+            "gato" -> R.drawable.luna
+            "conejo" -> R.drawable.mia
+            else -> R.drawable.max
+        }
+    }
+    val urlLimpia = imageUrl?.trim()
+    return if (!urlLimpia.isNullOrEmpty() &&
+        (urlLimpia.startsWith("http://", ignoreCase = true) || urlLimpia.startsWith("https://", ignoreCase = true))
+    ) {
+        FuenteImagenMascotaVisitada.Remota(urlLimpia, fallback)
+    } else {
+        FuenteImagenMascotaVisitada.Local(fallback)
+    }
+}
+
 @Composable
 fun TarjetaMascotaVisitada(
     item: MascotaVisitadaEntity,
+    imageUrl: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -367,18 +400,20 @@ fun TarjetaMascotaVisitada(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
     ) {
         Column {
-            val imgRes = if (item.imagenResId != 0) {
-                item.imagenResId
-            } else {
-                when (item.especie.trim().lowercase()) {
-                    "gato" -> R.drawable.luna
-                    "conejo" -> R.drawable.mia
-                    else -> R.drawable.max
-                }
+            val fuenteImagen = resolverFuenteImagenMascotaVisitada(
+                imageUrl = imageUrl,
+                imagenResId = item.imagenResId,
+                especie = item.especie
+            )
+            val fallbackRes = when (fuenteImagen) {
+                is FuenteImagenMascotaVisitada.Remota -> fuenteImagen.fallbackResId
+                is FuenteImagenMascotaVisitada.Local -> fuenteImagen.resId
             }
 
-            Image(
-                painter = painterResource(id = imgRes),
+            ImagenMascotaRemota(
+                imageUrl = (fuenteImagen as? FuenteImagenMascotaVisitada.Remota)?.url,
+                photoBitmap = null,
+                fallbackDrawableRes = fallbackRes,
                 contentDescription = item.nombre,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -779,8 +814,12 @@ fun PantallaInicio(
             // Sección «Vistas recientemente» (Room SQLite - Fase 2F)
             if (mascotasVisitadas.isNotEmpty()) {
                 item {
+                    val imagenesPorId = remember(mascotas.toList()) {
+                        mascotas.associate { it.id to it.imageUrl }
+                    }
                     SeccionMascotasVisitadas(
                         mascotasVisitadas = mascotasVisitadas,
+                        imagenesPorMascotaId = imagenesPorId,
                         onMascotaClick = { visitada ->
                             val petReal = mascotas.find { it.id == visitada.mascotaId } ?: visitada.toPet()
                             seleccionarMascota(petReal)

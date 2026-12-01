@@ -62,11 +62,14 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.adoptme.BuildConfig
 import com.example.adoptme.R
 import com.example.adoptme.api.LoginUsuarioRequest
 import com.example.adoptme.api.RetrofitClient
 import com.example.adoptme.ui.theme.*
 import kotlinx.coroutines.launch
+
+fun debeMostrarAccesoRapidoDemostracion(esDebug: Boolean = BuildConfig.DEBUG): Boolean = esDebug
 
 @Composable
 fun PantallaInicioSesion(
@@ -523,72 +526,76 @@ fun PantallaInicioSesion(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                if (debeMostrarAccesoRapidoDemostracion()) {
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "💡 Acceso rápido para demostración:",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = {
-                                    correo = "usuario@adoptme.com"
-                                    contrasena = "123456"
-                                    mensajeError = ""
-                                    procesarInicioSesion("usuario@adoptme.com", "123456")
-                                },
-                                enabled = !iniciandoSesion,
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f)
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = "💡 Acceso rápido para demostración:",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("👤 Adoptante", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    correo = "centro@adoptme.com"
-                                    contrasena = "123456"
-                                    mensajeError = ""
-                                    procesarInicioSesion("centro@adoptme.com", "123456")
-                                },
-                                enabled = !iniciandoSesion,
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("🏢 Centro", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    correo = "admin@adoptme.com"
-                                    contrasena = "123456"
-                                    mensajeError = ""
-                                    procesarInicioSesion("admin@adoptme.com", "123456")
-                                },
-                                enabled = !iniciandoSesion,
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("🛡️ Admin", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                OutlinedButton(
+                                    onClick = {
+                                        correo = "usuario@adoptme.com"
+                                        contrasena = "123456"
+                                        mensajeError = ""
+                                        procesarInicioSesion("usuario@adoptme.com", "123456")
+                                    },
+                                    enabled = !iniciandoSesion,
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("👤 Adoptante", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        correo = "centro@adoptme.com"
+                                        contrasena = "123456"
+                                        mensajeError = ""
+                                        procesarInicioSesion("centro@adoptme.com", "123456")
+                                    },
+                                    enabled = !iniciandoSesion,
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("🏢 Centro", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        correo = "admin@adoptme.com"
+                                        contrasena = "123456"
+                                        mensajeError = ""
+                                        procesarInicioSesion("admin@adoptme.com", "123456")
+                                    },
+                                    enabled = !iniciandoSesion,
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("🛡️ Admin", style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
+                } else {
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
 
                 TextButton(
                     onClick = { mostrarDialogoTerminos = true }

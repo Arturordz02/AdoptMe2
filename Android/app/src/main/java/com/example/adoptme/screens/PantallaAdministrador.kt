@@ -101,6 +101,9 @@ fun PantallaAdministrador(
     ponerEnRevision: (AdoptionRequest) -> Unit = {},
     cambiarEstado: (Pet, String) -> Unit = { _, _ -> },
     eliminarMascota: (Pet) -> Unit = {},
+    cambiarEstadoRemoto: ((Pet, String, (Boolean, String?) -> Unit) -> Unit)? = null,
+    eliminarMascotaRemota: ((Pet, (Boolean, String?) -> Unit) -> Unit)? = null,
+    procesandoMascotaIds: Set<Int> = emptySet(),
     onActualizarSolicitudes: suspend () -> Boolean = { true },
     onActualizarCatalogo: suspend () -> Boolean = { true },
     adminCentrosViewModel: AdminCentrosViewModel = remember { AdminCentrosViewModel() },
@@ -863,16 +866,23 @@ fun PantallaAdministrador(
                     }
                 } else {
                     mascotasFiltradas.forEach { mascota ->
-                        val esDeUsuario = publicaciones.any { it.id == mascota.id }
+                        val estaProcesando = procesandoMascotaIds.contains(mascota.id)
                         TarjetaMascotaAdmin(
                             mascota = mascota,
-                            esDeUsuario = esDeUsuario,
+                            puedeEliminar = true,
+                            procesando = estaProcesando,
                             verDetalle = { mascotaParaDetalle = mascota },
                             cambiarEstado = {
-                                mascotaParaCambiarEstado = mascota
-                                estadoSeleccionadoDialogo = mascota.status
+                                if (!estaProcesando) {
+                                    mascotaParaCambiarEstado = mascota
+                                    estadoSeleccionadoDialogo = mascota.status
+                                }
                             },
-                            eliminar = if (esDeUsuario) { { mascotaParaEliminar = mascota } } else null
+                            eliminar = {
+                                if (!estaProcesando) {
+                                    mascotaParaEliminar = mascota
+                                }
+                            }
                         )
                     }
                 }
@@ -1232,40 +1242,73 @@ fun PantallaAdministrador(
 
     if (mascotaParaCambiarEstado != null) {
         val pet = mascotaParaCambiarEstado!!
+        var errorEstado by remember(pet.id) { mutableStateOf<String?>(null) }
+        var guardandoEstado by remember(pet.id) { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { mascotaParaCambiarEstado = null },
+            onDismissRequest = { if (!guardandoEstado) mascotaParaCambiarEstado = null },
             title = { Text("Cambiar estado: ${pet.name}", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Disponible", "En proceso", "Adoptada").forEach { estado ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().clickable { estadoSeleccionadoDialogo = estado }.padding(vertical = 4.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !guardandoEstado) { estadoSeleccionadoDialogo = estado }
+                                .padding(vertical = 4.dp)
                         ) {
                             RadioButton(
                                 selected = estadoSeleccionadoDialogo == estado,
-                                onClick = { estadoSeleccionadoDialogo = estado }
+                                onClick = { if (!guardandoEstado) estadoSeleccionadoDialogo = estado },
+                                enabled = !guardandoEstado
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(estado)
                         }
                     }
+                    if (!errorEstado.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = errorEstado!!,
+                            color = StatusRedText,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             },
             confirmButton = {
                 Button(
+                    enabled = !guardandoEstado && !procesandoMascotaIds.contains(pet.id),
                     onClick = {
-                        cambiarEstado(pet, estadoSeleccionadoDialogo)
-                        mensajeConfirmacion = "Estado de ${pet.name} actualizado a '$estadoSeleccionadoDialogo'."
-                        mascotaParaCambiarEstado = null
+                        if (cambiarEstadoRemoto != null) {
+                            guardandoEstado = true
+                            errorEstado = null
+                            cambiarEstadoRemoto(pet, estadoSeleccionadoDialogo) { exito, msg ->
+                                guardandoEstado = false
+                                if (exito) {
+                                    mascotaParaCambiarEstado = null
+                                    mensajeConfirmacion = msg ?: "Estado de ${pet.name} actualizado a '$estadoSeleccionadoDialogo'."
+                                } else {
+                                    errorEstado = msg ?: "No se pudo actualizar el estado."
+                                }
+                            }
+                        } else {
+                            cambiarEstado(pet, estadoSeleccionadoDialogo)
+                            mensajeConfirmacion = "Estado de ${pet.name} actualizado a '$estadoSeleccionadoDialogo'."
+                            mascotaParaCambiarEstado = null
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal)
                 ) {
-                    Text("Guardar")
+                    Text(if (guardandoEstado) "Guardando..." else "Guardar")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { mascotaParaCambiarEstado = null }) {
+                TextButton(
+                    enabled = !guardandoEstado,
+                    onClick = { mascotaParaCambiarEstado = null }
+                ) {
                     Text("Cancelar")
                 }
             }
@@ -1274,24 +1317,56 @@ fun PantallaAdministrador(
 
     if (mascotaParaEliminar != null) {
         val pet = mascotaParaEliminar!!
+        var errorEliminacion by remember(pet.id) { mutableStateOf<String?>(null) }
+        var eliminando by remember(pet.id) { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { mascotaParaEliminar = null },
+            onDismissRequest = { if (!eliminando) mascotaParaEliminar = null },
             title = { Text("Eliminar publicación", fontWeight = FontWeight.Bold, color = StatusRedText) },
-            text = { Text("¿Seguro que deseas eliminar la publicación de ${pet.name}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("¿Seguro que deseas eliminar la publicación de ${pet.name}?")
+                    if (!errorEliminacion.isNullOrBlank()) {
+                        Text(
+                            text = errorEliminacion!!,
+                            color = StatusRedText,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            },
             confirmButton = {
                 Button(
+                    enabled = !eliminando && !procesandoMascotaIds.contains(pet.id),
                     onClick = {
-                        eliminarMascota(pet)
-                        mensajeConfirmacion = "La publicación de ${pet.name} fue eliminada correctamente."
-                        mascotaParaEliminar = null
+                        if (eliminarMascotaRemota != null) {
+                            eliminando = true
+                            errorEliminacion = null
+                            eliminarMascotaRemota(pet) { exito, msg ->
+                                eliminando = false
+                                if (exito) {
+                                    mascotaParaEliminar = null
+                                    mensajeConfirmacion = msg ?: "La publicación de ${pet.name} fue eliminada correctamente."
+                                } else {
+                                    errorEliminacion = msg ?: "No se pudo eliminar la publicación."
+                                }
+                            }
+                        } else {
+                            eliminarMascota(pet)
+                            mensajeConfirmacion = "La publicación de ${pet.name} fue eliminada correctamente."
+                            mascotaParaEliminar = null
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = StatusRedText)
                 ) {
-                    Text("Eliminar")
+                    Text(if (eliminando) "Eliminando..." else "Eliminar")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { mascotaParaEliminar = null }) {
+                TextButton(
+                    enabled = !eliminando,
+                    onClick = { mascotaParaEliminar = null }
+                ) {
                     Text("Cancelar")
                 }
             }

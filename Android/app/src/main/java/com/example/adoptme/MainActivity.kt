@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -73,9 +74,34 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
+data class PreferenciasUsuarioSnapshot(
+    val tema: String = Preferencias.TEMA_SISTEMA,
+    val colorPrincipal: String = Preferencias.COLOR_VERDE,
+    val tamanoTexto: String = Preferencias.TEXTO_NORMAL,
+    val notificarNuevasMascotas: Boolean = true,
+    val notificarAdopciones: Boolean = true,
+    val notificarMensajes: Boolean = true
+)
+
+fun leerPreferenciasUsuario(preferencias: Preferencias, correo: String): PreferenciasUsuarioSnapshot {
+    if (correo.isBlank()) return PreferenciasUsuarioSnapshot()
+    return PreferenciasUsuarioSnapshot(
+        tema = preferencias.obtenerTema(correo),
+        colorPrincipal = preferencias.obtenerColorPrincipal(correo),
+        tamanoTexto = preferencias.obtenerTamanoTexto(correo),
+        notificarNuevasMascotas = preferencias.obtenerNotificacionesNuevasMascotas(correo),
+        notificarAdopciones = preferencias.obtenerNotificacionesAdopciones(correo),
+        notificarMensajes = preferencias.obtenerNotificacionesMensajes(correo)
+    )
+}
+
+fun debeConsultarCatalogoAlAutenticar(mascotasVacias: Boolean, cargaInicialEnCurso: Boolean): Boolean =
+    mascotasVacias && !cargaInicialEnCurso
+
 class MainActivity : ComponentActivity() {
 
     private var gestorInactividadRef: GestorInactividadSesion? = null
+    private val miCentroViewModel: MiCentroViewModel by viewModels()
 
     override fun onUserInteraction() {
         super.onUserInteraction()
@@ -129,19 +155,22 @@ class MainActivity : ComponentActivity() {
             var mensajeExitoRegistro by remember { mutableStateOf<String?>(null) }
             var correoRegistrado by remember { mutableStateOf("") }
 
-            // 3. Preferencias de apariencia y tema
-            var temaSeleccionado by remember { mutableStateOf(Preferencias.TEMA_SISTEMA) }
-            var colorSeleccionado by remember { mutableStateOf(Preferencias.COLOR_VERDE) }
-            var tamanoTextoSeleccionado by remember { mutableStateOf(Preferencias.TEXTO_NORMAL) }
+            // 3. Preferencias de apariencia y tema (restauradas desde el primer frame si hay sesión activa)
+            val prefsIniciales = remember(correoSesionActiva) {
+                leerPreferenciasUsuario(preferencias, correoSesionActiva)
+            }
+            var temaSeleccionado by remember { mutableStateOf(prefsIniciales.tema) }
+            var colorSeleccionado by remember { mutableStateOf(prefsIniciales.colorPrincipal) }
+            var tamanoTextoSeleccionado by remember { mutableStateOf(prefsIniciales.tamanoTexto) }
 
             // 4. Preferencias de filtros y notificaciones (aisladas por usuario)
             var mascotaPreferida by remember { mutableStateOf(Preferencias.MASCOTA_TODAS) }
             var ubicacionPreferida by remember { mutableStateOf(Preferencias.UBICACION_TODAS) }
             var ordenPredeterminado by remember { mutableStateOf(Preferencias.ORDEN_RECIENTES) }
             var soloDisponibles by remember { mutableStateOf(false) }
-            var notificarNuevasMascotas by remember { mutableStateOf(true) }
-            var notificarAdopciones by remember { mutableStateOf(true) }
-            var notificarMensajes by remember { mutableStateOf(true) }
+            var notificarNuevasMascotas by remember { mutableStateOf(prefsIniciales.notificarNuevasMascotas) }
+            var notificarAdopciones by remember { mutableStateOf(prefsIniciales.notificarAdopciones) }
+            var notificarMensajes by remember { mutableStateOf(prefsIniciales.notificarMensajes) }
 
 
             AdoptMeTheme(
@@ -321,6 +350,14 @@ class MainActivity : ComponentActivity() {
                     // Sincronizar publicaciones y favoritos del usuario autenticado en cuanto inicia sesión
                     LaunchedEffect(correoSesionActiva) {
                         if (correoSesionActiva.isNotBlank()) {
+                            // 0. Restaurar preferencias visuales y de notificaciones del usuario
+                            val prefsUsuario = leerPreferenciasUsuario(preferencias, correoSesionActiva)
+                            temaSeleccionado = prefsUsuario.tema
+                            colorSeleccionado = prefsUsuario.colorPrincipal
+                            tamanoTextoSeleccionado = prefsUsuario.tamanoTexto
+                            notificarNuevasMascotas = prefsUsuario.notificarNuevasMascotas
+                            notificarAdopciones = prefsUsuario.notificarAdopciones
+                            notificarMensajes = prefsUsuario.notificarMensajes
                             // 1. Migración idempotente de catálogo desde SharedPreferences hacia Preferences DataStore
                             try {
                                 catalogoDataStore.migrarDesdeSharedPreferencesSiEsNecesario(
@@ -377,15 +414,12 @@ class MainActivity : ComponentActivity() {
                                 Log.e("ADOPTME_PERFIL", "Error consultando perfil en Neon", e)
                             }
 
-                            try {
-                                val mascotasRemotas = RetrofitClient.mascotasApi.obtenerMascotas().map { it.toPet() }
-
-                                mascotas.clear()
-                                mascotas.addAll(mascotasRemotas)
-
+                            if (debeConsultarCatalogoAlAutenticar(mascotas.isEmpty(), cargandoCatalogo)) {
+                                recargarCatalogoSuspend(false)
+                            } else {
                                 val sincronizadas = sincronizarPublicacionesUsuario(
                                     correoUsuario = correoSesionActiva,
-                                    mascotasRemotas = mascotasRemotas,
+                                    mascotasRemotas = mascotas.toList(),
                                     publicacionesLocales = mascotasPublicadas
                                 )
                                 mascotasPublicadas.clear()
@@ -399,15 +433,11 @@ class MainActivity : ComponentActivity() {
                                         pet.esRemota && clavesFavoritas.contains(pet.claveCompose)
                                     }
                                 )
-
-                                almacenamientoApp.limpiarNotificacionesPrueba(correoSesionActiva)
-                                notificaciones.clear()
-                                notificaciones.addAll(almacenamientoApp.cargarNotificaciones(correoSesionActiva))
-
-                                Log.d("ADOPTME_SYNC", "Sincronización completada para publicaciones del usuario: ${sincronizadas.size}")
-                            } catch (e: Exception) {
-                                Log.e("ADOPTME_SYNC", "Error al sincronizar publicaciones con Neon", e)
                             }
+
+                            almacenamientoApp.limpiarNotificacionesPrueba(correoSesionActiva)
+                            notificaciones.clear()
+                            notificaciones.addAll(almacenamientoApp.cargarNotificaciones(correoSesionActiva))
                         }
                     }
 
@@ -686,7 +716,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    val manejarCambiarEstadoMascota: (Pet, String) -> Unit = { mascota, nuevoEstado ->
+                    val manejarCambiarEstadoMascotaRemoto: (Pet, String, (Boolean, String?) -> Unit) -> Unit = { mascota, nuevoEstado, onResultado ->
                         fun aplicarCambioEstadoLocal() {
                             val indice = mascotas.indexOfFirst { it.id == mascota.id && it.esRemota == mascota.esRemota }
                             if (indice != -1) {
@@ -710,33 +740,53 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        if (mascota.esRemota && mascota.id > 0) {
+                        if (!mascota.esRemota || mascota.id <= 0) {
+                            aplicarCambioEstadoLocal()
+                            onResultado(true, "Estado de ${mascota.name} actualizado a '$nuevoEstado'.")
+                        } else if (procesandoMascotaIds.contains(mascota.id)) {
+                            onResultado(false, "Operación en curso, espera un momento.")
+                        } else {
+                            procesandoMascotaIds.add(mascota.id)
                             coroutineScope.launch {
                                 try {
                                     val dto = mascota.toDto().copy(status = nuevoEstado)
                                     val respuesta = RetrofitClient.mascotasApi.actualizarMascota(mascota.id, dto)
                                     if (respuesta.isSuccessful) {
                                         aplicarCambioEstadoLocal()
-                                        Toast.makeText(applicationContext, "Estado actualizado en el servidor.", Toast.LENGTH_SHORT).show()
+                                        recargarCatalogoTrigger++
+                                        onResultado(true, "Estado de ${mascota.name} actualizado a '$nuevoEstado'.")
+                                    } else if (respuesta.code() == 401) {
+                                        RetrofitClient.onSesionExpirada401?.invoke()
+                                        onResultado(false, "Tu sesión venció. Inicia sesión nuevamente.")
                                     } else {
                                         val errorMsg = when (respuesta.code()) {
-                                            401 -> "Sesión expirada o no autorizada."
                                             403 -> "No tienes autorización para modificar esta mascota."
-                                            404 -> "La mascota no fue encontrada en el servidor."
-                                            else -> "Error en el servidor al actualizar estado: ${respuesta.code()}"
+                                            404 -> {
+                                                recargarCatalogoTrigger++
+                                                "La mascota no fue encontrada en el servidor."
+                                            }
+                                            else -> "Error en el servidor al actualizar estado (${respuesta.code()})."
                                         }
-                                        Toast.makeText(applicationContext, errorMsg, Toast.LENGTH_LONG).show()
+                                        onResultado(false, errorMsg)
                                     }
                                 } catch (e: Exception) {
-                                    Toast.makeText(applicationContext, "Error de conexión al actualizar estado.", Toast.LENGTH_LONG).show()
+                                    onResultado(false, "Error de conexión al actualizar estado.")
+                                } finally {
+                                    procesandoMascotaIds.remove(mascota.id)
                                 }
                             }
-                        } else {
-                            aplicarCambioEstadoLocal()
                         }
                     }
 
-                    val manejarEliminarMascotaAdmin: (Pet) -> Unit = { mascota ->
+                    val manejarCambiarEstadoMascota: (Pet, String) -> Unit = { mascota, nuevoEstado ->
+                        manejarCambiarEstadoMascotaRemoto(mascota, nuevoEstado) { _, msg ->
+                            if (!msg.isNullOrBlank()) {
+                                Toast.makeText(applicationContext, msg, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+
+                    val manejarEliminarMascotaAdminRemoto: (Pet, (Boolean, String?) -> Unit) -> Unit = { mascota, onResultado ->
                         fun aplicarEliminarMascotaLocal() {
                             mascotasPublicadas.removeAll { it.id == mascota.id && it.esRemota == mascota.esRemota }
                             mascotas.removeAll { it.id == mascota.id && it.esRemota == mascota.esRemota }
@@ -748,39 +798,52 @@ class MainActivity : ComponentActivity() {
                                 mascota = mascota,
                                 mascotasRestantes = mascotasPublicadas
                             )
-                            almacenamientoApp.eliminarFavorito("admin@adoptme.com", mascota.id)
-
-                            val notifAdmin = NotificationItem(
-                                title = "Publicación eliminada",
-                                message = "La publicación de ${mascota.name} fue eliminada correctamente."
-                            )
-                            notificaciones.add(0, notifAdmin)
-                            almacenamientoApp.guardarNotificaciones("admin@adoptme.com", notificaciones)
+                            almacenamientoApp.eliminarFavorito(correoSesionActiva.ifBlank { "admin@adoptme.com" }, mascota.id)
                         }
 
-                        if (mascota.esRemota && mascota.id > 0) {
+                        if (!mascota.esRemota || mascota.id <= 0) {
+                            aplicarEliminarMascotaLocal()
+                            onResultado(true, "La publicación de ${mascota.name} fue eliminada correctamente.")
+                        } else if (procesandoMascotaIds.contains(mascota.id)) {
+                            onResultado(false, "Operación en curso, espera un momento.")
+                        } else {
+                            procesandoMascotaIds.add(mascota.id)
                             coroutineScope.launch {
                                 try {
                                     val respuesta = RetrofitClient.mascotasApi.eliminarMascota(mascota.id)
                                     if (respuesta.isSuccessful) {
                                         aplicarEliminarMascotaLocal()
-                                        Toast.makeText(applicationContext, "Publicación eliminada del servidor.", Toast.LENGTH_SHORT).show()
+                                        recargarCatalogoTrigger++
+                                        onResultado(true, "La publicación de ${mascota.name} fue eliminada correctamente.")
+                                    } else if (respuesta.code() == 401) {
+                                        RetrofitClient.onSesionExpirada401?.invoke()
+                                        onResultado(false, "Tu sesión venció. Inicia sesión nuevamente.")
                                     } else {
                                         val errorMsg = when (respuesta.code()) {
-                                            401 -> "Sesión expirada o no autorizada."
                                             403 -> "No tienes autorización para eliminar esta publicación."
-                                            404 -> "La mascota no fue encontrada en el servidor."
-                                            409 -> "No puedes eliminar una mascota que ya tiene solicitudes asociadas."
+                                            404 -> {
+                                                recargarCatalogoTrigger++
+                                                "La publicación ya no existe en el servidor."
+                                            }
+                                            409 -> "No puedes eliminar esta mascota porque posee solicitudes asociadas."
                                             else -> "No se pudo eliminar en el servidor (Código: ${respuesta.code()})."
                                         }
-                                        Toast.makeText(applicationContext, errorMsg, Toast.LENGTH_LONG).show()
+                                        onResultado(false, errorMsg)
                                     }
                                 } catch (e: Exception) {
-                                    Toast.makeText(applicationContext, "Error de conexión al eliminar publicación.", Toast.LENGTH_LONG).show()
+                                    onResultado(false, "Error de conexión al eliminar publicación.")
+                                } finally {
+                                    procesandoMascotaIds.remove(mascota.id)
                                 }
                             }
-                        } else {
-                            aplicarEliminarMascotaLocal()
+                        }
+                    }
+
+                    val manejarEliminarMascotaAdmin: (Pet) -> Unit = { mascota ->
+                        manejarEliminarMascotaAdminRemoto(mascota) { _, msg ->
+                            if (!msg.isNullOrBlank()) {
+                                Toast.makeText(applicationContext, msg, Toast.LENGTH_LONG).show()
+                            }
                         }
                     }
 
@@ -1205,13 +1268,15 @@ class MainActivity : ComponentActivity() {
                                 ponerEnRevision = manejarPonerEnRevision,
                                 cambiarEstado = manejarCambiarEstadoMascota,
                                 eliminarMascota = manejarEliminarMascotaAdmin,
+                                cambiarEstadoRemoto = manejarCambiarEstadoMascotaRemoto,
+                                eliminarMascotaRemota = manejarEliminarMascotaAdminRemoto,
+                                procesandoMascotaIds = procesandoMascotaIds.toSet(),
                                 onActualizarSolicitudes = { recargarSolicitudesSuspend(true) },
                                 onActualizarCatalogo = { recargarCatalogoSuspend(true) }
                             )
                         }
 
                         "Centro" -> {
-                            val miCentroViewModel = remember { MiCentroViewModel() }
 
                             LaunchedEffect(tokenSesion) {
                                 if (!tokenSesion.isNullOrBlank()) {

@@ -41,6 +41,34 @@ import kotlinx.coroutines.launch
  * Gestiona el Scaffold con su barra inferior, el flujo de adopción/éxito
  * y las pestañas: inicio, favoritos, centros, publicar, chat, avisos y perfil.
  */
+fun puedeGestionarPublicacionesPorRol(rolUsuario: String?): Boolean {
+    return rolUsuario.equals("Centro", ignoreCase = true) ||
+        rolUsuario.equals("Admin", ignoreCase = true) ||
+        rolUsuario.equals("Administrador", ignoreCase = true)
+}
+
+fun alternarFavoritoPersistente(
+    mascotasFavoritas: MutableList<Pet>,
+    mascota: Pet,
+    almacenamientoApp: AppStorage,
+    correoUsuarioActivo: String
+) {
+    val indice = mascotasFavoritas.indexOfFirst { it.claveCompose == mascota.claveCompose }
+    if (indice >= 0) {
+        mascotasFavoritas.removeAt(indice)
+    } else {
+        mascotasFavoritas.add(mascota)
+    }
+    almacenamientoApp.guardarFavoritosClaves(
+        correoUsuarioActivo,
+        mascotasFavoritas.map { it.claveCompose }
+    )
+    almacenamientoApp.guardarFavoritos(
+        correoUsuarioActivo,
+        mascotasFavoritas.map { it.id }
+    )
+}
+
 @Composable
 fun PantallaPrincipalAdoptante(
     correoUsuarioActivo: String,
@@ -325,19 +353,11 @@ fun PantallaPrincipalAdoptante(
                                     abrirDetalleActivity(mascota)
                                 },
                                 cambiarFavorito = { mascota ->
-                                    val indice = mascotasFavoritas.indexOfFirst { it.claveCompose == mascota.claveCompose }
-                                    if (indice >= 0) {
-                                        mascotasFavoritas.removeAt(indice)
-                                    } else {
-                                        mascotasFavoritas.add(mascota)
-                                    }
-                                    almacenamientoApp.guardarFavoritosClaves(
-                                        correoUsuarioActivo,
-                                        mascotasFavoritas.map { it.claveCompose }
-                                    )
-                                    almacenamientoApp.guardarFavoritos(
-                                        correoUsuarioActivo,
-                                        mascotasFavoritas.map { it.id }
+                                    alternarFavoritoPersistente(
+                                        mascotasFavoritas = mascotasFavoritas,
+                                        mascota = mascota,
+                                        almacenamientoApp = almacenamientoApp,
+                                        correoUsuarioActivo = correoUsuarioActivo
                                     )
                                 },
                                 abrirFavoritos = {
@@ -433,14 +453,11 @@ fun PantallaPrincipalAdoptante(
                                     abrirDetalleActivity(mascota)
                                 },
                                 cambiarFavorito = { mascota ->
-                                    if (mascotasFavoritas.contains(mascota)) {
-                                        mascotasFavoritas.remove(mascota)
-                                    } else {
-                                        mascotasFavoritas.add(mascota)
-                                    }
-                                    almacenamientoApp.guardarFavoritos(
-                                        correoUsuarioActivo,
-                                        mascotasFavoritas.map { it.id }
+                                    alternarFavoritoPersistente(
+                                        mascotasFavoritas = mascotasFavoritas,
+                                        mascota = mascota,
+                                        almacenamientoApp = almacenamientoApp,
+                                        correoUsuarioActivo = correoUsuarioActivo
                                     )
                                 },
                                 correoActual = correoUsuarioActivo
@@ -504,24 +521,9 @@ fun PantallaPrincipalAdoptante(
                         }
 
                         "publish" -> {
-                            PantallaPublicarMascota(
-                                correoActual = correoUsuarioActivo,
-                                publicar = { nuevaMascota ->
-                                    mascotasPublicadas.add(0, nuevaMascota)
-                                    mascotas.add(0, nuevaMascota)
-                                    almacenamientoMascotas.guardarMascotas(mascotasPublicadas)
-                                    val notifPub = NotificationItem(
-                                        title = "Mascota publicada 🐾",
-                                        message = "${nuevaMascota.name} fue publicada correctamente y ya está disponible para adopción."
-                                    )
-                                    notificaciones.add(0, notifPub)
-                                    almacenamientoApp.guardarNotificaciones(correoUsuarioActivo, notificaciones)
-                                    pantallaSeleccionada = "home"
-                                },
-                                volver = {
-                                    pantallaSeleccionada = "profile"
-                                }
-                            )
+                            LaunchedEffect(Unit) {
+                                pantallaSeleccionada = "home"
+                            }
                         }
 
                         "chat" -> {
@@ -679,7 +681,7 @@ fun PantallaPrincipalAdoptante(
                                     )
                                 }
 
-                                mostrarMisPublicaciones -> {
+                                mostrarMisPublicaciones && puedeGestionarPublicacionesPorRol(usuarioActualSesion?.rol) -> {
                                     MisPublicacionesScreen(
                                         publicaciones = mascotasPublicadas,
                                         correoActual = correoUsuarioActivo,
@@ -807,17 +809,19 @@ fun PantallaPrincipalAdoptante(
                                 }
 
                                 else -> {
+                                    LaunchedEffect(mostrarMisPublicaciones) {
+                                        if (mostrarMisPublicaciones) {
+                                            mostrarMisPublicaciones = false
+                                        }
+                                    }
                                     PantallaPerfil(
                                         solicitudes = solicitudesAdopcion.filter {
                                             normalizarCorreoUsuario(it.email) == normalizarCorreoUsuario(correoUsuarioActivo)
                                         },
                                         usuarioActual = usuarioActualSesion,
-                                        abrirPublicaciones = {
-                                            mostrarMisPublicaciones = true
-                                        },
-                                        publicarMascota = {
-                                            pantallaSeleccionada = "publish"
-                                        },
+                                        abrirPublicaciones = {},
+                                        publicarMascota = {},
+                                        permitirPublicaciones = false,
                                         abrirConsumoResponsable = {
                                             pantallaPreviaConsumo = "profile"
                                             pantallaSeleccionada = "consumo_responsable"
