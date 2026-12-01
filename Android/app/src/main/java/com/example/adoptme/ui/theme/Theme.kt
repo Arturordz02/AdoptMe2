@@ -1,6 +1,7 @@
 package com.example.adoptme.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -34,7 +35,8 @@ private val VerdeClaro = lightColorScheme(
     onSurface = TextMain,
     onSurfaceVariant = TextMuted,
 
-    outline = BorderWarm
+    // Borde accesible sobre blanco, AdoptMeBg y AdoptMeSurface (contraste > 4.5:1)
+    outline = Color(0xFF78716A)
 )
 
 private val VerdeOscuro = darkColorScheme(
@@ -154,6 +156,20 @@ private val MoradoOscuro = darkColorScheme(
 // TEMA PRINCIPAL
 // =====================================================
 
+/**
+ * Resuelve el [ColorScheme] de AdoptMe según el modo oscuro y el color principal configurado.
+ */
+fun obtenerEsquemaColores(
+    usarOscuro: Boolean,
+    colorPrincipal: String = Preferencias.COLOR_VERDE
+): ColorScheme {
+    return when (colorPrincipal) {
+        Preferencias.COLOR_AZUL -> if (usarOscuro) AzulOscuro else AzulClaro
+        Preferencias.COLOR_MORADO -> if (usarOscuro) MoradoOscuro else MoradoClaro
+        else -> if (usarOscuro) VerdeOscuro else VerdeClaro
+    }
+}
+
 @Composable
 fun AdoptMeTheme(
     tema: String = Preferencias.TEMA_SISTEMA,
@@ -174,35 +190,10 @@ fun AdoptMeTheme(
             isSystemInDarkTheme()
     }
 
-    val esquemaColores = when (colorPrincipal) {
-
-        Preferencias.COLOR_AZUL -> {
-
-            if (usarOscuro) {
-                AzulOscuro
-            } else {
-                AzulClaro
-            }
-        }
-
-        Preferencias.COLOR_MORADO -> {
-
-            if (usarOscuro) {
-                MoradoOscuro
-            } else {
-                MoradoClaro
-            }
-        }
-
-        else -> {
-
-            if (usarOscuro) {
-                VerdeOscuro
-            } else {
-                VerdeClaro
-            }
-        }
-    }
+    val esquemaColores = obtenerEsquemaColores(
+        usarOscuro = usarOscuro,
+        colorPrincipal = colorPrincipal
+    )
 
     val escalaTexto = when (tamanoTexto) {
 

@@ -70,6 +70,7 @@ import com.example.adoptme.ui.theme.AdoptTealLight
 import com.example.adoptme.ui.theme.AdoptTextDark
 import com.example.adoptme.ui.theme.AdoptTextSecondary
 import com.example.adoptme.ui.theme.BorderWarm
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
 @Composable
 fun MisPublicacionesScreen(
@@ -583,6 +584,7 @@ fun DialogoEditarMascota(
                     singleLine = true,
                     enabled = !guardando,
                     shape = RoundedCornerShape(10.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -638,6 +640,7 @@ fun DialogoEditarMascota(
                     singleLine = true,
                     enabled = !guardando,
                     shape = RoundedCornerShape(10.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -656,6 +659,7 @@ fun DialogoEditarMascota(
                     singleLine = true,
                     enabled = !guardando,
                     shape = RoundedCornerShape(10.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -749,6 +753,7 @@ fun DialogoEditarMascota(
                     singleLine = true,
                     enabled = !guardando,
                     shape = RoundedCornerShape(10.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -795,6 +800,7 @@ fun DialogoEditarMascota(
                     maxLines = 5,
                     enabled = !guardando,
                     shape = RoundedCornerShape(10.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
             }

@@ -52,6 +52,7 @@ import com.example.adoptme.api.RetrofitClient
 import com.example.adoptme.components.InsigniaEstado
 import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.preferences.Preferencias
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import kotlinx.coroutines.launch
 
 @Composable
@@ -629,6 +630,7 @@ fun PantallaPerfil(
                         },
                         isError = errorNombre != null,
                         singleLine = true,
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorNombre != null) {
@@ -656,6 +658,7 @@ fun PantallaPerfil(
                             Text("El correo identifica tu cuenta y no puede modificarse.")
                         },
                         singleLine = true,
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -675,6 +678,7 @@ fun PantallaPerfil(
                         isError = errorTelefono != null,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorTelefono != null) {

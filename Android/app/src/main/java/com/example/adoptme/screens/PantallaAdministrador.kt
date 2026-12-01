@@ -78,6 +78,7 @@ import com.example.adoptme.ui.theme.StatusGreenText
 import com.example.adoptme.ui.theme.StatusOrangeText
 import com.example.adoptme.ui.theme.StatusRedBg
 import com.example.adoptme.ui.theme.StatusRedText
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import com.example.adoptme.viewmodel.AdminCentrosUiState
 import com.example.adoptme.viewmodel.AdminCentrosViewModel
 
@@ -918,6 +919,7 @@ fun PantallaAdministrador(
                         },
                         label = { Text("Motivo de suspensión (mínimo 5 caracteres) *") },
                         maxLines = 4,
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         isError = errorMotivoSuspension != null
                     )
@@ -1001,6 +1003,7 @@ fun PantallaAdministrador(
                         },
                         label = { Text("Motivo de rechazo (mínimo 5 caracteres) *") },
                         maxLines = 4,
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         isError = errorMotivoRechazo != null
                     )
@@ -1053,6 +1056,7 @@ fun PantallaAdministrador(
                         },
                         label = { Text("ID numérico de Usuario *") },
                         singleLine = true,
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         isError = errorUsuarioIdVincular != null
                     )
@@ -1144,6 +1148,7 @@ fun PantallaAdministrador(
                         label = { Text("Fundamento del rechazo (mínimo 5 caracteres) *") },
                         minLines = 3,
                         maxLines = 5,
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         isError = errorRespuestaRechazoApelacion != null
                     )

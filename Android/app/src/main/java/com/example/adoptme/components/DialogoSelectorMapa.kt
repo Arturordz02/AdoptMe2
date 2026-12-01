@@ -52,6 +52,7 @@ import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
 import com.example.adoptme.ui.theme.AdoptTextDark
 import com.example.adoptme.ui.theme.AdoptTextSecondary
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import com.example.adoptme.utils.ResultadoGeocodificacion
 import com.example.adoptme.utils.ReverseGeocodingHelper
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -206,6 +207,7 @@ fun DialogoSelectorMapa(
                                 },
                                 label = { Text("Latitud (-90 a 90)") },
                                 singleLine = true,
+                                colors = adoptMeOutlinedTextFieldColors(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -221,6 +223,7 @@ fun DialogoSelectorMapa(
                                 },
                                 label = { Text("Longitud (-180 a 180)") },
                                 singleLine = true,
+                                colors = adoptMeOutlinedTextFieldColors(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }

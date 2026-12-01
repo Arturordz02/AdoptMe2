@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.adoptme.R
 import com.example.adoptme.model.MensajeChat
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
 @Composable
 fun PantallaChat(
@@ -327,12 +328,7 @@ fun PantallaChat(
                     },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     maxLines = 3
                 )
 

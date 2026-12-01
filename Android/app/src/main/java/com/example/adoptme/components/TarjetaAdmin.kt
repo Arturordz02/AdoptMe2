@@ -52,6 +52,7 @@ import com.example.adoptme.ui.theme.StatusGreenBg
 import com.example.adoptme.ui.theme.StatusGreenText
 import com.example.adoptme.ui.theme.StatusRedBg
 import com.example.adoptme.ui.theme.StatusRedText
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
 /**
  * Componente visual para mostrar el expediente de una solicitud de adopción en el panel Admin.
@@ -98,6 +99,7 @@ fun TarjetaSolicitudAdmin(
                         onValueChange = { motivoRechazo = it },
                         label = { Text("Motivo del rechazo *") },
                         placeholder = { Text("Mínimo 5 caracteres explicativos...") },
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
                         maxLines = 5,

@@ -70,14 +70,10 @@ import com.example.adoptme.model.RegistroCentroRequest
 import com.example.adoptme.model.RegistroCentroResponse
 import com.example.adoptme.model.UsuarioRegistrado
 import com.example.adoptme.preferences.Preferencias
-import com.example.adoptme.ui.theme.AdoptCardWhite
-import com.example.adoptme.ui.theme.AdoptMeBg
 import com.example.adoptme.ui.theme.AdoptOrange
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-import com.example.adoptme.ui.theme.BorderWarm
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -441,7 +437,7 @@ fun PantallaRegistro(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AdoptMeBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
@@ -492,14 +488,15 @@ fun PantallaRegistro(
             }
         }
 
-        // TARJETA PRINCIPAL BLANCA
+        // TARJETA PRINCIPAL ADAPTABLE AL TEMA
+        val coloresCampo = adoptMeOutlinedTextFieldColors()
         Card(
             modifier = Modifier
                 .widthIn(max = 540.dp)
                 .fillMaxWidth()
                 .offset(y = (-20).dp),
             shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
@@ -512,7 +509,7 @@ fun PantallaRegistro(
                     text = "Tipo de Cuenta",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = AdoptTextDark,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -546,7 +543,7 @@ fun PantallaRegistro(
                             Text(
                                 text = "Adoptante",
                                 fontWeight = FontWeight.Bold,
-                                color = if (tipoSeleccionado == TipoRegistro.ADOPTANTE) AdoptTealDark else AdoptTextDark
+                                color = if (tipoSeleccionado == TipoRegistro.ADOPTANTE) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -575,7 +572,7 @@ fun PantallaRegistro(
                             Text(
                                 text = "Centro de Adopción",
                                 fontWeight = FontWeight.Bold,
-                                color = if (tipoSeleccionado == TipoRegistro.CENTRO) AdoptOrange else AdoptTextDark
+                                color = if (tipoSeleccionado == TipoRegistro.CENTRO) AdoptOrange else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -594,6 +591,7 @@ fun PantallaRegistro(
                         isError = errorNombre.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorNombre.isNotEmpty()) {
@@ -611,6 +609,7 @@ fun PantallaRegistro(
                         isError = errorCorreo.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorCorreo.isNotEmpty()) {
@@ -628,6 +627,7 @@ fun PantallaRegistro(
                         isError = errorTelefono.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorTelefono.isNotEmpty()) {
@@ -652,6 +652,7 @@ fun PantallaRegistro(
                         isError = errorContrasena.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorContrasena.isNotEmpty()) {
@@ -676,6 +677,7 @@ fun PantallaRegistro(
                         isError = errorConfirmarContrasena.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorConfirmarContrasena.isNotEmpty()) {
@@ -730,14 +732,14 @@ fun PantallaRegistro(
                         Text(
                             text = "ℹ️ Las solicitudes de centros se registran en estado Pendiente. Un Administrador revisará los datos institucionales antes de su aprobación.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AdoptTextDark,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(10.dp)
                         )
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Text("1. Datos Institucionales del Centro", fontWeight = FontWeight.Bold, color = AdoptTextDark, modifier = Modifier.fillMaxWidth())
+                    Text("1. Datos Institucionales del Centro", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
 
                     OutlinedTextField(
@@ -748,6 +750,7 @@ fun PantallaRegistro(
                         isError = errorNombreCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorNombreCentro.isNotEmpty()) Text(errorNombreCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -761,6 +764,7 @@ fun PantallaRegistro(
                         isError = errorDescripcionCentro.isNotEmpty(),
                         maxLines = 3,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorDescripcionCentro.isNotEmpty()) Text(errorDescripcionCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -774,6 +778,7 @@ fun PantallaRegistro(
                         isError = errorDireccionCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorDireccionCentro.isNotEmpty()) Text(errorDireccionCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -788,6 +793,7 @@ fun PantallaRegistro(
                         isError = errorDistritoCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorDistritoCentro.isNotEmpty()) Text(errorDistritoCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -802,6 +808,7 @@ fun PantallaRegistro(
                         isError = errorTelefonoCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorTelefonoCentro.isNotEmpty()) Text(errorTelefonoCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -817,6 +824,7 @@ fun PantallaRegistro(
                         isError = errorCorreoContactoCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorCorreoContactoCentro.isNotEmpty()) Text(errorCorreoContactoCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -831,6 +839,7 @@ fun PantallaRegistro(
                         isError = errorHorarioCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorHorarioCentro.isNotEmpty()) Text(errorHorarioCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -880,7 +889,7 @@ fun PantallaRegistro(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Text("2. Datos de Acceso del Responsable", fontWeight = FontWeight.Bold, color = AdoptTextDark, modifier = Modifier.fillMaxWidth())
+                    Text("2. Datos de Acceso del Responsable", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(8.dp))
 
                     OutlinedTextField(
@@ -890,6 +899,7 @@ fun PantallaRegistro(
                         isError = errorNombreResp.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorNombreResp.isNotEmpty()) Text(errorNombreResp, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -904,6 +914,7 @@ fun PantallaRegistro(
                         isError = errorCorreoResp.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorCorreoResp.isNotEmpty()) Text(errorCorreoResp, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -917,6 +928,7 @@ fun PantallaRegistro(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -935,6 +947,7 @@ fun PantallaRegistro(
                         isError = errorContrasenaCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorContrasenaCentro.isNotEmpty()) Text(errorContrasenaCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -954,6 +967,7 @@ fun PantallaRegistro(
                         isError = errorConfirmarContrasenaCentro.isNotEmpty(),
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        colors = coloresCampo,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (errorConfirmarContrasenaCentro.isNotEmpty()) Text(errorConfirmarContrasenaCentro, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
@@ -1083,7 +1097,7 @@ fun PantallaRegistro(
                     Text(
                         text = "El equipo administrativo evaluará los datos antes de activar las funciones del centro. Podrás consultar el avance iniciando sesión con tus credenciales.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             },

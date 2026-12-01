@@ -267,7 +267,7 @@ fun PantallaInicioSesion(
                 .fillMaxWidth()
                 .offset(y = (-24).dp),
             shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
@@ -280,7 +280,7 @@ fun PantallaInicioSesion(
                     text = "Iniciar Sesión",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = AdoptTextDark,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -289,7 +289,7 @@ fun PantallaInicioSesion(
                 Text(
                     text = "Accede a tu cuenta para seguir encontrando a tu compañero ideal.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = AdoptTextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -336,6 +336,7 @@ fun PantallaInicioSesion(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -363,7 +364,7 @@ fun PantallaInicioSesion(
                                     id = if (contrasenaVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off
                                 ),
                                 contentDescription = if (contrasenaVisible) "Ocultar contraseña" else "Mostrar contraseña",
-                                tint = AdoptTextSecondary
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     },
@@ -371,6 +372,7 @@ fun PantallaInicioSesion(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -458,7 +460,7 @@ fun PantallaInicioSesion(
 
                 Text(
                     text = "¿No tienes cuenta?",
-                    color = AdoptTextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -501,14 +503,14 @@ fun PantallaInicioSesion(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = AdoptSurfaceVariant)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             text = "💡 Acceso rápido para demostración:",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = AdoptTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(

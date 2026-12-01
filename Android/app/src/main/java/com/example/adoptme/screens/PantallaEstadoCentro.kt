@@ -56,6 +56,7 @@ import com.example.adoptme.R
 import com.example.adoptme.model.ActualizarMiCentroRequest
 import com.example.adoptme.model.CentroApelacionDto
 import com.example.adoptme.model.CentroPropietarioDto
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import com.example.adoptme.viewmodel.MiCentroUiState
 import com.example.adoptme.viewmodel.MiCentroViewModel
 import kotlinx.coroutines.launch
@@ -190,6 +191,7 @@ fun PantallaEstadoCentro(
                                         onValueChange = { motivoApelacion = it },
                                         label = { Text("Motivo de la apelación *") },
                                         placeholder = { Text("Mínimo 10 caracteres explicativos...") },
+                                        colors = adoptMeOutlinedTextFieldColors(),
                                         modifier = Modifier.fillMaxWidth(),
                                         minLines = 3,
                                         maxLines = 6,
@@ -900,6 +902,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { nombre = it },
                     label = { Text("Nombre del centro *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -908,6 +911,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { descripcion = it },
                     label = { Text("Descripción institucional *") },
                     maxLines = 3,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -916,6 +920,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { direccion = it },
                     label = { Text("Dirección *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -924,6 +929,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { distrito = it },
                     label = { Text("Distrito *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -932,6 +938,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { telefono = it },
                     label = { Text("Teléfono de contacto *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -940,6 +947,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { correoContacto = it },
                     label = { Text("Correo de contacto público *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -948,6 +956,7 @@ fun DialogoEditarMiCentro(
                     onValueChange = { horario = it },
                     label = { Text("Horario de atención *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 

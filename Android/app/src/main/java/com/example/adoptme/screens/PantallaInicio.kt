@@ -64,6 +64,7 @@ import com.example.adoptme.entity.MascotaVisitadaEntity
 import com.example.adoptme.location.LocationHelper
 import com.example.adoptme.mapper.toPet
 import com.example.adoptme.model.Pet
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import com.example.adoptme.utils.HaversineUtil
 import android.Manifest
 import android.location.Location
@@ -827,14 +828,7 @@ fun PantallaInicio(
                             },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-                            ),
+                            colors = adoptMeOutlinedTextFieldColors(),
                             modifier = Modifier.fillMaxWidth().height(50.dp)
                         )
 

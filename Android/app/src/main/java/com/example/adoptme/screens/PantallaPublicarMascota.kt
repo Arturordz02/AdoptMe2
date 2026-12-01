@@ -157,10 +157,6 @@ import androidx.core.content.ContextCompat
 import com.example.adoptme.R
 
 
-import com.example.adoptme.ui.theme.AdoptCardWhite
-
-import com.example.adoptme.ui.theme.AdoptMeBg
-
 import com.example.adoptme.ui.theme.AdoptOrange
 
 import com.example.adoptme.ui.theme.AdoptTeal
@@ -169,11 +165,9 @@ import com.example.adoptme.ui.theme.AdoptTealDark
 
 import com.example.adoptme.ui.theme.AdoptTealLight
 
-import com.example.adoptme.ui.theme.AdoptTextDark
-
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-
 import com.example.adoptme.ui.theme.BorderWarm
+
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
 
 
@@ -740,7 +734,7 @@ fun PantallaPublicarMascota(
 
             .fillMaxSize()
 
-            .background(AdoptMeBg)
+            .background(MaterialTheme.colorScheme.background)
 
             .statusBarsPadding()
 
@@ -800,7 +794,7 @@ fun PantallaPublicarMascota(
 
             fontWeight = FontWeight.Bold,
 
-            color = AdoptTextDark
+            color = MaterialTheme.colorScheme.onSurface
 
         )
 
@@ -812,7 +806,7 @@ fun PantallaPublicarMascota(
 
             style = MaterialTheme.typography.bodyMedium,
 
-            color = AdoptTextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
 
             modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
 
@@ -828,7 +822,7 @@ fun PantallaPublicarMascota(
 
             shape = RoundedCornerShape(14.dp),
 
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
 
             border = BorderStroke(1.dp, BorderWarm)
 
@@ -856,7 +850,7 @@ fun PantallaPublicarMascota(
 
                         style = MaterialTheme.typography.labelMedium,
 
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
 
                     )
 
@@ -890,7 +884,7 @@ fun PantallaPublicarMascota(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, BorderWarm),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
@@ -899,13 +893,13 @@ fun PantallaPublicarMascota(
                     text = "📷 Foto de la mascota",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = AdoptTextDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = "Toma una foto con la cámara o selecciona una imagen desde tu galería privada.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = AdoptTextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
                 )
 
@@ -947,7 +941,7 @@ fun PantallaPublicarMascota(
                         Text(
                             text = "Tamaño optimizado: $infoTamanoFoto (JPEG máx. 1024×1024)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = AdoptTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -1053,7 +1047,7 @@ fun PantallaPublicarMascota(
 
             shape = RoundedCornerShape(16.dp),
 
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
 
             border = BorderStroke(1.dp, BorderWarm),
 
@@ -1067,7 +1061,7 @@ fun PantallaPublicarMascota(
 
                 // 1. Nombre
 
-                Text("Nombre de la mascota *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Nombre de la mascota *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -1091,6 +1085,8 @@ fun PantallaPublicarMascota(
 
                     shape = RoundedCornerShape(10.dp),
 
+                    colors = adoptMeOutlinedTextFieldColors(),
+
                     modifier = Modifier.fillMaxWidth()
 
                 )
@@ -1109,7 +1105,7 @@ fun PantallaPublicarMascota(
 
                 // 2. Especie (RN-02)
 
-                Text("Especie * (RN-02: Perro, Gato o Conejo)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Especie * (RN-02: Perro, Gato o Conejo)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -1129,7 +1125,7 @@ fun PantallaPublicarMascota(
 
                             shape = RoundedCornerShape(10.dp),
 
-                            color = if (seleccionada) AdoptOrange else AdoptMeBg,
+                            color = if (seleccionada) AdoptOrange else MaterialTheme.colorScheme.surfaceVariant,
 
                             border = BorderStroke(1.dp, if (seleccionada) AdoptOrange else BorderWarm),
 
@@ -1159,7 +1155,7 @@ fun PantallaPublicarMascota(
 
                                     text = opcion,
 
-                                    color = if (seleccionada) Color.White else AdoptTextDark,
+                                    color = if (seleccionada) Color.White else MaterialTheme.colorScheme.onSurface,
 
                                     fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
 
@@ -1197,6 +1193,8 @@ fun PantallaPublicarMascota(
 
                     shape = RoundedCornerShape(10.dp),
 
+                    colors = adoptMeOutlinedTextFieldColors(),
+
                     modifier = Modifier.fillMaxWidth()
 
                 )
@@ -1215,7 +1213,7 @@ fun PantallaPublicarMascota(
 
                 // 3. Raza
 
-                Text("Raza *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Raza *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -1239,6 +1237,8 @@ fun PantallaPublicarMascota(
 
                     shape = RoundedCornerShape(10.dp),
 
+                    colors = adoptMeOutlinedTextFieldColors(),
+
                     modifier = Modifier.fillMaxWidth()
 
                 )
@@ -1256,7 +1256,7 @@ fun PantallaPublicarMascota(
 
 
                 // 4. Edad (Años, Meses y opción rápida para recién nacidos)
-                Text("Edad *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Edad *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Row(
@@ -1279,6 +1279,7 @@ fun PantallaPublicarMascota(
                         isError = errores.errorEdad != null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(10.dp),
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.weight(1f)
                     )
 
@@ -1298,6 +1299,7 @@ fun PantallaPublicarMascota(
                         isError = errores.errorEdad != null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(10.dp),
+                        colors = adoptMeOutlinedTextFieldColors(),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1337,14 +1339,14 @@ fun PantallaPublicarMascota(
                     Text(
                         text = "Menos de 1 mes (cachorro recién nacido)",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (esRecienNacido) AdoptTeal else AdoptTextDark,
+                        color = if (esRecienNacido) AdoptTeal else MaterialTheme.colorScheme.onSurface,
                         fontWeight = if (esRecienNacido) FontWeight.SemiBold else FontWeight.Normal
                     )
                 }
 
                 // Vista previa en tiempo real
                 Surface(
-                    color = AdoptMeBg,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(8.dp),
                     border = BorderStroke(1.dp, BorderWarm),
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
@@ -1356,13 +1358,13 @@ fun PantallaPublicarMascota(
                         Text(
                             text = "Vista previa: ",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AdoptTextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
                             text = textoEdadPreview,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (esRecienNacido || edadAniosTexto.isNotBlank() || edadMesesTexto.isNotBlank()) AdoptTeal else AdoptTextSecondary,
+                            color = if (esRecienNacido || edadAniosTexto.isNotBlank() || edadMesesTexto.isNotBlank()) AdoptTeal else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1380,7 +1382,7 @@ fun PantallaPublicarMascota(
 
                 // 5. Sexo / Género
 
-                Text("Sexo *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Sexo *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -1400,7 +1402,7 @@ fun PantallaPublicarMascota(
 
                             shape = RoundedCornerShape(10.dp),
 
-                            color = if (seleccionado) AdoptTeal else AdoptMeBg,
+                            color = if (seleccionado) AdoptTeal else MaterialTheme.colorScheme.surfaceVariant,
 
                             border = BorderStroke(1.dp, if (seleccionado) AdoptTeal else BorderWarm),
 
@@ -1430,7 +1432,7 @@ fun PantallaPublicarMascota(
 
                                     text = if (opcion == "Macho") "♂ Macho" else "♀ Hembra",
 
-                                    color = if (seleccionado) Color.White else AdoptTextDark,
+                                    color = if (seleccionado) Color.White else MaterialTheme.colorScheme.onSurface,
 
                                     fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Medium,
 
@@ -1460,7 +1462,7 @@ fun PantallaPublicarMascota(
 
                 // 6. Ubicación / Distrito
 
-                Text("Ubicación o distrito en Lima/Perú *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Ubicación o distrito en Lima/Perú *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -1484,6 +1486,8 @@ fun PantallaPublicarMascota(
 
                     shape = RoundedCornerShape(10.dp),
 
+                    colors = adoptMeOutlinedTextFieldColors(),
+
                     modifier = Modifier.fillMaxWidth()
 
                 )
@@ -1499,7 +1503,7 @@ fun PantallaPublicarMascota(
                 // Selector de Ubicación en el Mapa y GPS
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = AdoptMeBg),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
@@ -1517,7 +1521,7 @@ fun PantallaPublicarMascota(
                                 text = "Geolocalización en mapa (Opcional)",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = AdoptTextDark
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -1525,14 +1529,14 @@ fun PantallaPublicarMascota(
                         Text(
                             text = "Permite que los adoptantes encuentren a la mascota según cercanía.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AdoptTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         if (latitudSeleccionada != null && longitudSeleccionada != null) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = AdoptCardWhite,
+                                color = MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, AdoptTeal)
                             ) {
                                 Row(
@@ -1624,7 +1628,7 @@ fun PantallaPublicarMascota(
 
                 // 7. Descripción
 
-                Text("Descripción de la mascota *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Descripción de la mascota *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -1647,6 +1651,8 @@ fun PantallaPublicarMascota(
                     isError = errores.errorDescripcion != null,
 
                     shape = RoundedCornerShape(10.dp),
+
+                    colors = adoptMeOutlinedTextFieldColors(),
 
                     modifier = Modifier.fillMaxWidth()
 

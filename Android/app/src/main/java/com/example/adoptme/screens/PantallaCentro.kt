@@ -87,6 +87,7 @@ import com.example.adoptme.ui.theme.AdoptTealDark
 import com.example.adoptme.ui.theme.AdoptTealLight
 import com.example.adoptme.ui.theme.AdoptTextDark
 import com.example.adoptme.ui.theme.AdoptTextSecondary
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 import com.example.adoptme.utils.HaversineUtil
 import com.example.adoptme.utils.ImageProcessor
 import com.example.adoptme.viewmodel.MiCentroUiState
@@ -991,6 +992,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { nombre = it },
                     label = { Text("Nombre del centro *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -999,6 +1001,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { descripcion = it },
                     label = { Text("Descripción *") },
                     maxLines = 3,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -1007,6 +1010,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { direccion = it },
                     label = { Text("Dirección física *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -1015,6 +1019,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { distrito = it },
                     label = { Text("Distrito *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -1037,6 +1042,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { telefono = it },
                     label = { Text("Teléfono de contacto *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -1045,6 +1051,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { correoContacto = it },
                     label = { Text("Correo de contacto público *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -1053,6 +1060,7 @@ fun DialogoEditarMiCentroConSensibilidad(
                     onValueChange = { horario = it },
                     label = { Text("Horario de atención *") },
                     singleLine = true,
+                    colors = adoptMeOutlinedTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 

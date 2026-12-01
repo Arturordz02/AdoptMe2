@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.example.adoptme.R
 import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.model.Pet
+import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
 @Composable
 fun PantallaAdopcion(
@@ -264,6 +265,7 @@ fun PantallaAdopcion(
             placeholder = { Text("Ej: Juan Pérez") },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -280,6 +282,7 @@ fun PantallaAdopcion(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -295,10 +298,7 @@ fun PantallaAdopcion(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-            ),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -314,6 +314,7 @@ fun PantallaAdopcion(
             placeholder = { Text("Ej: Av. Las Palmeras 123, Miraflores") },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -338,6 +339,7 @@ fun PantallaAdopcion(
             placeholder = { Text("Ej: Casa con patio, Departamento...") },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -350,6 +352,7 @@ fun PantallaAdopcion(
             placeholder = { Text("Ej: Tiempo completo, Tardes y fines de semana...") },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -362,6 +365,7 @@ fun PantallaAdopcion(
             placeholder = { Text("Ej: Sí, he tenido perros antes / Primera vez") },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -385,6 +389,7 @@ fun PantallaAdopcion(
             label = { Text("¿Por qué deseas adoptar a ${mascota.name}? *") },
             placeholder = { Text("Cuéntanos el motivo y tu compromiso con su cuidado...") },
             shape = RoundedCornerShape(12.dp),
+            colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth(),
             minLines = 3
         )
