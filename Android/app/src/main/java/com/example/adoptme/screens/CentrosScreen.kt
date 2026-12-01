@@ -66,10 +66,11 @@ fun CentrosScreen(
         correoCentro: String,
         ubicacion: String
     ) -> Unit = { _, _, _, _ -> },
-    abrirMapa: () -> Unit = {},
+    abrirMapa: (CentroPublicoDto?) -> Unit = {},
     viewModel: CentrosViewModel = remember { CentrosViewModel() },
     modifier: Modifier = Modifier
 ) {
+    val contexto = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
     var centroParaDetalle by remember { mutableStateOf<CentroPublicoDto?>(null) }
@@ -235,7 +236,17 @@ fun CentrosScreen(
                                         centro.distrito.ifBlank { centro.direccion }
                                     )
                                 },
-                                alTocarVerEnMapa = abrirMapa
+                                alTocarVerEnMapa = {
+                                    if (centro.latitud != null && centro.longitud != null) {
+                                        abrirMapa(centro)
+                                    } else {
+                                        android.widget.Toast.makeText(
+                                            contexto,
+                                            "Este centro aún no tiene coordenadas registradas en el mapa.",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
                             )
                         }
                     }

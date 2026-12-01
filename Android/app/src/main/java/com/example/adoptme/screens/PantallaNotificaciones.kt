@@ -79,9 +79,9 @@ fun PantallaNotificaciones(
                 )
                 Text(
                     text = if (totalNoLeidas > 0) {
-                        "$totalNoLeidas aviso(s) sin leer"
+                        "Avisos locales del dispositivo · $totalNoLeidas sin leer"
                     } else {
-                        "Todos los avisos están al día"
+                        "Avisos locales del dispositivo · Todo al día"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (totalNoLeidas > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant

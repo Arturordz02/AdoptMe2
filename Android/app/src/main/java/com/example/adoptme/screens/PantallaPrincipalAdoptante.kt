@@ -132,6 +132,7 @@ fun PantallaPrincipalAdoptante(
     var pantallaSeleccionada by remember { mutableStateOf("home") }
     var pantallaPreviaConsumo by remember { mutableStateOf("home") }
     var chatAbiertoAdoptante by remember { mutableStateOf(false) }
+    var centroEnfocadoMapa by remember { mutableStateOf<com.example.adoptme.model.CentroAdopcion?>(null) }
     var mostrarPantallaExito by remember { mutableStateOf(false) }
     var mostrarMisPublicaciones by remember { mutableStateOf(false) }
     var mostrarPreferencias by remember { mutableStateOf(false) }
@@ -381,6 +382,7 @@ fun PantallaPrincipalAdoptante(
                                     pantallaSeleccionada = "consumo_responsable"
                                 },
                                 abrirMapa = {
+                                    centroEnfocadoMapa = null
                                     pantallaSeleccionada = "mapa_adopciones"
                                 }
                             )
@@ -390,7 +392,9 @@ fun PantallaPrincipalAdoptante(
                             MapaAdopcionesScreen(
                                 mascotas = mascotas,
                                 centros = centrosPublicos,
+                                centroEnfocadoInicial = centroEnfocadoMapa,
                                 volver = {
+                                    centroEnfocadoMapa = null
                                     pantallaSeleccionada = "home"
                                 },
                                 onVerDetalleMascota = { pet ->
@@ -514,7 +518,8 @@ fun PantallaPrincipalAdoptante(
                                     chatAbiertoAdoptante = true
                                     pantallaSeleccionada = "chat"
                                 },
-                                abrirMapa = {
+                                abrirMapa = { centroDto ->
+                                    centroEnfocadoMapa = centroDto?.toCentroAdopcion()
                                     pantallaSeleccionada = "mapa_adopciones"
                                 }
                             )
@@ -845,6 +850,12 @@ fun PantallaPrincipalAdoptante(
                                                 telefono = nuevoTelefono
                                             )
                                             actualizarUsuarioSesion(actualizado)
+                                            almacenamientoApp.guardarPerfilCache(
+                                                correo = correoEfectivo,
+                                                nombre = nuevoNombre,
+                                                telefono = nuevoTelefono,
+                                                rol = actualizado.rol
+                                            )
                                             val indice = usuariosRegistrados.indexOfFirst {
                                                 normalizarCorreoUsuario(it.correo) == normalizarCorreoUsuario(correoEfectivo)
                                             }

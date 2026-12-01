@@ -39,13 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.adoptme.model.ConversacionAdoptante
-import com.example.adoptme.ui.theme.AdoptCardWhite
-import com.example.adoptme.ui.theme.AdoptMeBg
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealLight
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-import com.example.adoptme.ui.theme.BorderWarm
 
 /**
  * Bandeja de entrada de mensajes para el adoptante (Fase C7).
@@ -64,7 +59,7 @@ fun BandejaConversacionesAdoptante(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AdoptMeBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
@@ -73,12 +68,12 @@ fun BandejaConversacionesAdoptante(
             text = "💬 Mis Conversaciones",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = AdoptTextDark
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = "Consultas activas con albergues y centros de adopción.",
             style = MaterialTheme.typography.bodyMedium,
-            color = AdoptTextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
         )
 
@@ -98,8 +93,8 @@ fun BandejaConversacionesAdoptante(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                    border = BorderStroke(1.dp, BorderWarm),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
@@ -123,14 +118,14 @@ fun BandejaConversacionesAdoptante(
                             text = "No tienes conversaciones activas",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = AdoptTextDark,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Inicia un chat desde el perfil de cualquier centro de adopción para consultar sobre sus mascotas o procesos de adopción.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = AdoptTextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(20.dp))
@@ -158,8 +153,8 @@ fun BandejaConversacionesAdoptante(
                                 alAbrirConversacion(item.idCentro, item.nombreCentro, item.correoCentro)
                             },
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                        border = BorderStroke(1.dp, BorderWarm),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Row(
@@ -188,7 +183,7 @@ fun BandejaConversacionesAdoptante(
                                         text = item.nombreCentro,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = AdoptTextDark,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
@@ -197,7 +192,7 @@ fun BandejaConversacionesAdoptante(
                                         Text(
                                             text = item.fecha,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = AdoptTextSecondary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -212,7 +207,7 @@ fun BandejaConversacionesAdoptante(
                                     Text(
                                         text = item.ultimoTexto.ifBlank { "Toca para abrir la conversación" },
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = AdoptTextSecondary,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)

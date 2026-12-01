@@ -1039,7 +1039,7 @@ class MainActivity : ComponentActivity() {
                                 idCentro = idCentroSeleccionado,
                                 remitente = correoCentroSeleccionado,
                                 receptor = correoAdoptante,
-                                texto = "Hola, gracias por escribirnos. Revisaremos tu consulta y te responderemos pronto.",
+                                texto = "[Respuesta automática de demostración] Gracias por escribirnos. Esta mensajería es local en tu dispositivo.",
                                 nombreCentro = nombreCentroSeleccionado,
                                 fecha = fechaActual,
                                 esDelCentro = true

@@ -63,17 +63,12 @@ import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.model.CentroAdminDto
 import com.example.adoptme.model.CentroApelacionDto
 import com.example.adoptme.model.Pet
-import com.example.adoptme.ui.theme.AdoptCardWhite
-import com.example.adoptme.ui.theme.AdoptMeBg
 import com.example.adoptme.ui.theme.AdoptOrange
 import com.example.adoptme.ui.theme.AdoptOrangeLight
 import com.example.adoptme.ui.theme.AdoptSurfaceVariant
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
 import com.example.adoptme.ui.theme.AdoptTealLight
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-import com.example.adoptme.ui.theme.BorderWarm
 import com.example.adoptme.ui.theme.StatusGreenBg
 import com.example.adoptme.ui.theme.StatusGreenText
 import com.example.adoptme.ui.theme.StatusOrangeText
@@ -170,7 +165,7 @@ fun PantallaAdministrador(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AdoptMeBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -180,8 +175,8 @@ fun PantallaAdministrador(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-            border = BorderStroke(1.dp, BorderWarm),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -205,12 +200,12 @@ fun PantallaAdministrador(
                                 text = "Panel de Administración",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = AdoptTextDark
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "Auditoría de solicitudes, centros y publicaciones",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = AdoptTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -276,7 +271,7 @@ fun PantallaAdministrador(
             text = "📊 Resumen Global",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = AdoptTextDark
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -288,11 +283,11 @@ fun PantallaAdministrador(
             Card(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                border = BorderStroke(1.dp, BorderWarm)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text("⏳ Pendientes", style = MaterialTheme.typography.labelSmall, color = AdoptTextSecondary)
+                    Text("⏳ Pendientes", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "$pendientesCount",
@@ -300,18 +295,18 @@ fun PantallaAdministrador(
                         fontWeight = FontWeight.Bold,
                         color = StatusOrangeText
                     )
-                    Text("Solicitudes", style = MaterialTheme.typography.labelSmall, color = AdoptTextSecondary)
+                    Text("Solicitudes", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             Card(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                border = BorderStroke(1.dp, BorderWarm)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text("🏡 Centros", style = MaterialTheme.typography.labelSmall, color = AdoptTextSecondary)
+                    Text("🏡 Centros", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "$centrosTotalCount",
@@ -319,7 +314,7 @@ fun PantallaAdministrador(
                         fontWeight = FontWeight.Bold,
                         color = AdoptTeal
                     )
-                    Text("En plataforma", style = MaterialTheme.typography.labelSmall, color = AdoptTextSecondary)
+                    Text("En plataforma", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -357,7 +352,7 @@ fun PantallaAdministrador(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(AdoptCardWhite, shape = RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -371,7 +366,7 @@ fun PantallaAdministrador(
             ) {
                 Text(
                     text = "📋 Solicitudes",
-                    color = if (activaSol) Color.White else AdoptTextSecondary,
+                    color = if (activaSol) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (activaSol) FontWeight.Bold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
@@ -392,7 +387,7 @@ fun PantallaAdministrador(
             ) {
                 Text(
                     text = "🏡 Centros",
-                    color = if (activaCentros) Color.White else AdoptTextSecondary,
+                    color = if (activaCentros) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (activaCentros) FontWeight.Bold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
@@ -410,7 +405,7 @@ fun PantallaAdministrador(
             ) {
                 Text(
                     text = "🐾 Mascotas",
-                    color = if (activaPub) Color.White else AdoptTextSecondary,
+                    color = if (activaPub) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (activaPub) FontWeight.Bold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
@@ -433,13 +428,13 @@ fun PantallaAdministrador(
                         val seleccionado = filtroSolicitudes == filtro
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (seleccionado) AdoptOrange else AdoptCardWhite,
-                            border = BorderStroke(1.dp, if (seleccionado) AdoptOrange else BorderWarm),
+                            color = if (seleccionado) AdoptOrange else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, if (seleccionado) AdoptOrange else MaterialTheme.colorScheme.outline),
                             modifier = Modifier.clickable { filtroSolicitudes = filtro }
                         ) {
                             Text(
                                 text = filtro,
-                                color = if (seleccionado) Color.White else AdoptTextSecondary,
+                                color = if (seleccionado) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -462,8 +457,8 @@ fun PantallaAdministrador(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                        border = BorderStroke(1.dp, BorderWarm)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(26.dp),
@@ -474,7 +469,7 @@ fun PantallaAdministrador(
                             Text(
                                 text = if (filtroSolicitudes == "Todas") "No hay solicitudes registradas." else "No hay solicitudes con estado '$filtroSolicitudes'.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = AdoptTextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -504,7 +499,7 @@ fun PantallaAdministrador(
                         text = "Centros de Adopción",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = AdoptTextDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     TextButton(onClick = { adminCentrosViewModel.refrescar() }) {
                         Text("Actualizar", color = AdoptTeal, fontWeight = FontWeight.SemiBold)
@@ -523,13 +518,13 @@ fun PantallaAdministrador(
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (subSol) AdoptTeal else AdoptCardWhite,
-                        border = BorderStroke(1.dp, if (subSol) AdoptTeal else BorderWarm),
+                        color = if (subSol) AdoptTeal else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, if (subSol) AdoptTeal else MaterialTheme.colorScheme.outline),
                         modifier = Modifier.weight(1f).clickable { subPestanaCentros = "solicitudes" }
                     ) {
                         Text(
                             text = "Directorio y Estados",
-                            color = if (subSol) Color.White else AdoptTextDark,
+                            color = if (subSol) Color.White else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
@@ -539,8 +534,8 @@ fun PantallaAdministrador(
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = if (subApel) AdoptOrange else AdoptCardWhite,
-                        border = BorderStroke(1.dp, if (subApel) AdoptOrange else BorderWarm),
+                        color = if (subApel) AdoptOrange else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, if (subApel) AdoptOrange else MaterialTheme.colorScheme.outline),
                         modifier = Modifier.weight(1f).clickable {
                             subPestanaCentros = "apelaciones"
                             adminCentrosViewModel.cargarApelaciones()
@@ -553,7 +548,7 @@ fun PantallaAdministrador(
                         ) {
                             Text(
                                 text = "Apelaciones",
-                                color = if (subApel) Color.White else AdoptTextDark,
+                                color = if (subApel) Color.White else MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -584,8 +579,8 @@ fun PantallaAdministrador(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                            border = BorderStroke(1.dp, BorderWarm)
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(28.dp),
@@ -596,7 +591,7 @@ fun PantallaAdministrador(
                                 Text(
                                     text = "No hay apelaciones pendientes de revisión.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = AdoptTextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -607,8 +602,8 @@ fun PantallaAdministrador(
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                                    border = BorderStroke(1.dp, BorderWarm),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
                                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -621,7 +616,7 @@ fun PantallaAdministrador(
                                                 text = "🏡 ${apelacion.centroNombre}",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = AdoptTextDark
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Surface(
                                                 shape = RoundedCornerShape(6.dp),
@@ -647,7 +642,7 @@ fun PantallaAdministrador(
 
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
-                                            color = AdoptMeBg,
+                                            color = MaterialTheme.colorScheme.background,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Column(modifier = Modifier.padding(10.dp)) {
@@ -661,7 +656,7 @@ fun PantallaAdministrador(
                                                 Text(
                                                     text = apelacion.motivoApelacion,
                                                     style = MaterialTheme.typography.bodySmall,
-                                                    color = AdoptTextDark
+                                                    color = MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                         }
@@ -708,8 +703,8 @@ fun PantallaAdministrador(
                             val seleccionado = filtroCentros == filtro
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (seleccionado) AdoptTeal else AdoptCardWhite,
-                                border = BorderStroke(1.dp, if (seleccionado) AdoptTeal else BorderWarm),
+                                color = if (seleccionado) AdoptTeal else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, if (seleccionado) AdoptTeal else MaterialTheme.colorScheme.outline),
                                 modifier = Modifier.clickable {
                                     filtroCentros = filtro
                                     adminCentrosViewModel.cargarCentros(
@@ -719,7 +714,7 @@ fun PantallaAdministrador(
                             ) {
                                 Text(
                                     text = filtro,
-                                    color = if (seleccionado) Color.White else AdoptTextSecondary,
+                                    color = if (seleccionado) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -757,8 +752,8 @@ fun PantallaAdministrador(
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                                    border = BorderStroke(1.dp, BorderWarm)
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -769,7 +764,7 @@ fun PantallaAdministrador(
                                         Text(
                                             text = "No se encontraron centros con estado '$filtroCentros'.",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = AdoptTextSecondary,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = TextAlign.Center
                                         )
                                     }
@@ -818,13 +813,13 @@ fun PantallaAdministrador(
                         val seleccionado = filtroPublicaciones == filtro
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (seleccionado) AdoptTeal else AdoptCardWhite,
-                            border = BorderStroke(1.dp, if (seleccionado) AdoptTeal else BorderWarm),
+                            color = if (seleccionado) AdoptTeal else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, if (seleccionado) AdoptTeal else MaterialTheme.colorScheme.outline),
                             modifier = Modifier.clickable { filtroPublicaciones = filtro }
                         ) {
                             Text(
                                 text = filtro,
-                                color = if (seleccionado) Color.White else AdoptTextSecondary,
+                                color = if (seleccionado) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -847,8 +842,8 @@ fun PantallaAdministrador(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                        border = BorderStroke(1.dp, BorderWarm)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(26.dp),
@@ -859,7 +854,7 @@ fun PantallaAdministrador(
                             Text(
                                 text = if (filtroPublicaciones == "Todas") "No hay mascotas en el sistema." else "No se encontraron mascotas con filtro '$filtroPublicaciones'.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = AdoptTextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -1217,7 +1212,7 @@ fun PantallaAdministrador(
         val pet = mascotaParaDetalle!!
         AlertDialog(
             onDismissRequest = { mascotaParaDetalle = null },
-            title = { Text("🐾 ${pet.name} (${pet.species})", fontWeight = FontWeight.Bold, color = AdoptTextDark) },
+            title = { Text("🐾 ${pet.name} (${pet.species})", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Raza: ${pet.breed}", style = MaterialTheme.typography.bodyMedium)
@@ -1229,7 +1224,7 @@ fun PantallaAdministrador(
                         Text("Centro ID: #${pet.centroId}", style = MaterialTheme.typography.bodyMedium, color = AdoptOrange)
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = "Descripción: ${pet.description}", style = MaterialTheme.typography.bodySmall, color = AdoptTextSecondary)
+                    Text(text = "Descripción: ${pet.description}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {
@@ -1400,8 +1395,8 @@ fun TarjetaAdminCentroItem(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-        border = BorderStroke(1.dp, BorderWarm),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -1436,12 +1431,12 @@ fun TarjetaAdminCentroItem(
                         text = centro.nombre,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = AdoptTextDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "ID #${centro.id} · ${centro.distrito} · ${centro.telefono}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -1480,12 +1475,12 @@ fun TarjetaAdminCentroItem(
                     Text(
                         text = "Responsable: ${centro.nombreResponsable ?: "Sin vincular"} · Correo: ${centro.correoResponsable ?: "N/A"}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = AdoptTextDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Activo: ${if (centro.activo) "Sí (Visible)" else "No (Pausado)"} · Demostrativo: ${if (centro.esDemostrativo) "Sí" else "No"} · Mascotas: ${centro.totalMascotasPublicadas}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (!centro.motivoSuspension.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))

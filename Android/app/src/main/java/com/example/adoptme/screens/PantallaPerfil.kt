@@ -455,7 +455,7 @@ fun PantallaPerfil(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Historial demostrativo local",
+                        text = "Mis solicitudes de adopción",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         maxLines = 2,
@@ -602,7 +602,7 @@ fun PantallaPerfil(
                                     color = if (solicitud.id > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                                 ) {
                                     Text(
-                                        text = if (solicitud.id > 0) "Confirmada por servidor (ID #${solicitud.id})" else "Registro demostrativo local",
+                                        text = if (solicitud.id > 0) "Registrada" else "En proceso",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (solicitud.id > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -825,7 +825,7 @@ fun PantallaPerfil(
                                                 mensajeErrorPerfil = "El servidor no devolvió los datos actualizados."
                                             }
                                         } else {
-                                            mensajeErrorPerfil = "No se pudo actualizar el perfil. Código de error: ${respuesta.code()}"
+                                            mensajeErrorPerfil = "No se pudo actualizar el perfil en este momento. Intenta nuevamente."
                                         }
                                     } catch (e: Exception) {
                                         mensajeErrorPerfil = "Error de conexión con el servidor. Revisa tu conexión e inténtalo nuevamente."

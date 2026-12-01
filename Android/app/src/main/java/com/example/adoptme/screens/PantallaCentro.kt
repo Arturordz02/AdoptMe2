@@ -63,6 +63,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -360,7 +362,7 @@ fun PantallaCentro(
                                                     color = AdoptTeal.copy(alpha = 0.15f)
                                                 ) {
                                                     Text(
-                                                        text = "Activo (ID #$idCentroReal)",
+                                                        text = "Centro activo",
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.Bold,
                                                         color = AdoptTealDark,
@@ -527,6 +529,7 @@ fun PantallaCentro(
                                 titulo = "Disponibles",
                                 valor = "$mascotasDisponibles",
                                 icono = "✨",
+                                onClick = onVerPublicaciones,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -541,6 +544,18 @@ fun PantallaCentro(
                                 titulo = "Conversaciones",
                                 valor = "${conversacionesFiltradas.size}",
                                 icono = "💬",
+                                onClick = {
+                                    val primera = conversacionesFiltradas.firstOrNull()
+                                    if (primera != null) {
+                                        abrirConversacion(idCentroReal, primera.correoAdoptante, primera.nombreCentro)
+                                    } else {
+                                        android.widget.Toast.makeText(
+                                            contexto,
+                                            "Aún no tienes conversaciones en este dispositivo.",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
                                 modifier = Modifier.weight(1f)
                             )
                             TarjetaMetricaCentro(
@@ -548,6 +563,19 @@ fun PantallaCentro(
                                 valor = if (totalNoLeidosCentro > 99) "99+" else "$totalNoLeidosCentro",
                                 icono = "📬",
                                 resaltar = totalNoLeidosCentro > 0,
+                                onClick = {
+                                    val conNoLeidos = conversacionesFiltradas.firstOrNull { it.mensajesNoLeidos > 0 }
+                                        ?: conversacionesFiltradas.firstOrNull()
+                                    if (conNoLeidos != null) {
+                                        abrirConversacion(idCentroReal, conNoLeidos.correoAdoptante, conNoLeidos.nombreCentro)
+                                    } else {
+                                        android.widget.Toast.makeText(
+                                            contexto,
+                                            "No tienes mensajes pendientes por leer.",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -646,7 +674,7 @@ fun PantallaCentro(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Mensajería local demostrativa (aislada al ID #$idCentroReal)",
+                                    text = "Mensajería demostrativa guardada únicamente en este dispositivo.",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -949,8 +977,15 @@ private fun TarjetaMetricaCentro(
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val modConSemantica = modifier.semantics {
+        contentDescription = "$titulo: $valor"
+    }
     Card(
-        modifier = if (onClick != null) modifier.clickable { onClick() } else modifier,
+        modifier = if (onClick != null) {
+            modConSemantica.clickable(role = androidx.compose.ui.semantics.Role.Button) { onClick() }
+        } else {
+            modConSemantica
+        },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (resaltar) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)

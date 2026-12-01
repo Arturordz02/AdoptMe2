@@ -103,6 +103,24 @@ fun esFiltroLibre(valorFiltro: String): Boolean {
 
 fun esFiltroComodin(valorFiltro: String): Boolean = esFiltroLibre(valorFiltro)
 
+fun contarFiltrosActivosCatalogo(
+    textoBusqueda: String,
+    especieSeleccionada: String,
+    sexoSeleccionado: String,
+    ubicacionSeleccionada: String,
+    estadoSeleccionado: String,
+    distanciaKm: Float
+): Int {
+    var total = 0
+    if (textoBusqueda.isNotBlank()) total++
+    if (!esFiltroComodin(especieSeleccionada)) total++
+    if (!esFiltroComodin(sexoSeleccionado)) total++
+    if (!esFiltroComodin(ubicacionSeleccionada)) total++
+    if (!esFiltroComodin(estadoSeleccionado)) total++
+    if (distanciaKm < 50f) total++
+    return total
+}
+
 fun coincideBusqueda(mascota: Pet, consulta: String): Boolean {
     val consultaNormalizada = normalizarTexto(consulta)
     if (consultaNormalizada.isEmpty()) return true
@@ -332,7 +350,7 @@ fun SeccionMascotasVisitadas(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Historial local en este dispositivo (Room SQLite)",
+                            text = "Mascotas consultadas recientemente en este dispositivo",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -524,13 +542,7 @@ fun PantallaInicio(
     var ubicacionSuperiorExpandida by remember { mutableStateOf(false) }
     var mostrarTestCompatibilidad by rememberSaveable { mutableStateOf(false) }
 
-    var ordenSeleccionado by remember(ordenPredeterminado) { mutableStateOf(ordenInicial) }
-    var tamanoSeleccionado by remember { mutableStateOf("todos") }
-    var compatibilidadNinos by remember { mutableStateOf(false) }
-    var compatibilidadPerros by remember { mutableStateOf(false) }
-    var compatibilidadGatos by remember { mutableStateOf(false) }
-    var condicionEsterilizado by remember { mutableStateOf(false) }
-    var condicionUrgente by remember { mutableStateOf(true) }
+    var ordenSeleccionado by rememberSaveable(ordenPredeterminado) { mutableStateOf(ordenInicial) }
 
     val ubicaciones = remember(mascotas) {
         listOf("Todas") + mascotas.map { it.location }.distinct()
@@ -543,21 +555,18 @@ fun PantallaInicio(
         ubicacionSeleccionada = ubicacionInicial
         estadoSeleccionado = estadoInicial
         ordenSeleccionado = ordenInicial
-        tamanoSeleccionado = "todos"
         distanciaKm = 50f
-        compatibilidadNinos = false
-        compatibilidadPerros = false
-        compatibilidadGatos = false
-        condicionEsterilizado = false
-        condicionUrgente = true
     }
 
-    val tieneFiltrosActivos = textoBusqueda.isNotBlank() ||
-            !esFiltroComodin(especieSeleccionada) ||
-            !esFiltroComodin(sexoSeleccionado) ||
-            !esFiltroComodin(ubicacionSeleccionada) ||
-            !esFiltroComodin(estadoSeleccionado) ||
-            distanciaKm < 50f
+    val cantidadFiltrosActivos = contarFiltrosActivosCatalogo(
+        textoBusqueda = textoBusqueda,
+        especieSeleccionada = especieSeleccionada,
+        sexoSeleccionado = sexoSeleccionado,
+        ubicacionSeleccionada = ubicacionSeleccionada,
+        estadoSeleccionado = estadoSeleccionado,
+        distanciaKm = distanciaKm
+    )
+    val tieneFiltrosActivos = cantidadFiltrosActivos > 0
 
     val resumenFiltrosActivos = remember(textoBusqueda, especieSeleccionada, sexoSeleccionado, ubicacionSeleccionada, estadoSeleccionado, distanciaKm) {
         val lista = mutableListOf<String>()
@@ -1098,19 +1107,6 @@ fun PantallaInicio(
                             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.surfaceVariant))
 
                             CampoDesplegableFiltro(
-                                titulo = "Tamaño del animal",
-                                valorSeleccionado = tamanoSeleccionado,
-                                opciones = listOf(
-                                    "todos" to "Todos los tamaños",
-                                    "pequeño" to "Pequeño",
-                                    "mediano" to "Mediano",
-                                    "grande" to "Grande"
-                                ),
-                                seleccionarOpcion = { tamanoSeleccionado = it },
-                                esTituloMayuscula = false
-                            )
-
-                            CampoDesplegableFiltro(
                                 titulo = "Sexo",
                                 valorSeleccionado = sexoSeleccionado,
                                 opciones = listOf(
@@ -1227,62 +1223,6 @@ fun PantallaInicio(
                                         modifier = Modifier.padding(top = 2.dp)
                                     )
                                 }
-                            }
-
-                            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.surfaceVariant))
-
-                            // Compatibilidad y Condiciones Especiales
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                Text(
-                                    text = "Compatibilidad y Condiciones Especiales",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    PildoraCompatibilidad(
-                                        etiqueta = "Bueno con Niños",
-                                        estaSeleccionado = compatibilidadNinos,
-                                        alternar = { compatibilidadNinos = !compatibilidadNinos }
-                                    )
-                                    PildoraCompatibilidad(
-                                        etiqueta = "Sociable con Perros",
-                                        estaSeleccionado = compatibilidadPerros,
-                                        alternar = { compatibilidadPerros = !compatibilidadPerros }
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.height(8.dp))
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    PildoraCompatibilidad(
-                                        etiqueta = "Sociable con Gatos",
-                                        estaSeleccionado = compatibilidadGatos,
-                                        alternar = { compatibilidadGatos = !compatibilidadGatos }
-                                    )
-                                    PildoraCompatibilidad(
-                                        etiqueta = "Esterilizado",
-                                        estaSeleccionado = condicionEsterilizado,
-                                        alternar = { condicionEsterilizado = !condicionEsterilizado }
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.height(8.dp))
-
-                                PildoraCompatibilidad(
-                                    etiqueta = "🎉 Urgente / En Acogida",
-                                    estaSeleccionado = condicionUrgente,
-                                    alternar = { condicionUrgente = !condicionUrgente },
-                                    esEspecial = true
-                                )
                             }
 
                             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.surfaceVariant))

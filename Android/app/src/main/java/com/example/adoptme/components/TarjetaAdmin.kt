@@ -38,16 +38,11 @@ import androidx.compose.ui.unit.dp
 import com.example.adoptme.R
 import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.model.Pet
-import com.example.adoptme.ui.theme.AdoptCardWhite
 import com.example.adoptme.ui.theme.AdoptGreenButton
-import com.example.adoptme.ui.theme.AdoptMeBg
 import com.example.adoptme.ui.theme.AdoptOrange
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
 import com.example.adoptme.ui.theme.AdoptTealLight
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-import com.example.adoptme.ui.theme.BorderWarm
 import com.example.adoptme.ui.theme.StatusGreenBg
 import com.example.adoptme.ui.theme.StatusGreenText
 import com.example.adoptme.ui.theme.StatusRedBg
@@ -92,7 +87,7 @@ fun TarjetaSolicitudAdmin(
                     Text(
                         text = "Indica el motivo por el cual se rechaza la solicitud de ${solicitud.applicantName.ifBlank { "el postulante" }} para ${solicitud.petName}:",
                         style = MaterialTheme.typography.bodySmall,
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = motivoRechazo,
@@ -146,8 +141,8 @@ fun TarjetaSolicitudAdmin(
             .fillMaxWidth()
             .padding(bottom = 14.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-        border = BorderStroke(1.dp, BorderWarm),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -167,7 +162,7 @@ fun TarjetaSolicitudAdmin(
                     text = tituloMascota,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = AdoptTextDark,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp)
                 )
 
@@ -179,8 +174,8 @@ fun TarjetaSolicitudAdmin(
             // Tarjeta de datos completos del postulante
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = AdoptMeBg,
-                border = BorderStroke(1.dp, BorderWarm),
+                color = MaterialTheme.colorScheme.background,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -196,28 +191,28 @@ fun TarjetaSolicitudAdmin(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     if (solicitud.applicantName.isNotBlank()) {
-                        Text("👤 Postulante: ${solicitud.applicantName}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("👤 Postulante: ${solicitud.applicantName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.phone.isNotBlank()) {
-                        Text("📞 Teléfono: ${solicitud.phone}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("📞 Teléfono: ${solicitud.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.email.isNotBlank()) {
-                        Text("✉️ Correo: ${solicitud.email}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("✉️ Correo: ${solicitud.email}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.address.isNotBlank()) {
-                        Text("📍 Residencia / Distrito: ${solicitud.address}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("📍 Residencia / Distrito: ${solicitud.address}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.housingType.isNotBlank()) {
-                        Text("🏠 Tipo de vivienda: ${solicitud.housingType}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("🏠 Tipo de vivienda: ${solicitud.housingType}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.timeAvailability.isNotBlank()) {
-                        Text("⏰ Disponibilidad de tiempo: ${solicitud.timeAvailability}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("⏰ Disponibilidad de tiempo: ${solicitud.timeAvailability}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.previousExperience.isNotBlank()) {
-                        Text("🐕 Experiencia previa: ${solicitud.previousExperience}", style = MaterialTheme.typography.bodySmall, color = AdoptTextDark)
+                        Text("🐕 Experiencia previa: ${solicitud.previousExperience}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                     if (solicitud.reason.isNotBlank()) {
-                        Text("💬 Motivo de adopción: ${solicitud.reason}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = AdoptTextDark)
+                        Text("💬 Motivo de adopción: ${solicitud.reason}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
@@ -328,8 +323,8 @@ fun TarjetaSolicitudAdmin(
                         if (solicitud.status.equals("Rechazada", ignoreCase = true) && !solicitud.observacion.isNullOrBlank()) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = AdoptMeBg,
-                                border = BorderStroke(1.dp, BorderWarm),
+                                color = MaterialTheme.colorScheme.background,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
@@ -343,7 +338,7 @@ fun TarjetaSolicitudAdmin(
                                     Text(
                                         text = solicitud.observacion,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = AdoptTextDark
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -375,8 +370,8 @@ fun TarjetaMascotaAdmin(
             .fillMaxWidth()
             .padding(bottom = 14.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-        border = BorderStroke(1.dp, BorderWarm),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
@@ -404,14 +399,14 @@ fun TarjetaMascotaAdmin(
                             text = mascota.name,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = AdoptTextDark,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "${mascota.species} • ${mascota.breed}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AdoptTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -427,11 +422,11 @@ fun TarjetaMascotaAdmin(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = if (esDeUsuario) AdoptTealLight else AdoptMeBg
+                        color = if (esDeUsuario) AdoptTealLight else MaterialTheme.colorScheme.background
                     ) {
                         Text(
                             text = if (esDeUsuario) "📢 Publicación de usuario" else "🐾 Catálogo base",
-                            color = if (esDeUsuario) AdoptTealDark else AdoptTextSecondary,
+                            color = if (esDeUsuario) AdoptTealDark else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -441,7 +436,7 @@ fun TarjetaMascotaAdmin(
                     Text(
                         text = "📍 ${mascota.location}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -450,7 +445,7 @@ fun TarjetaMascotaAdmin(
                 Text(
                     text = "Edad: ${mascota.age} • Sexo: ${mascota.gender}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = AdoptTextDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))

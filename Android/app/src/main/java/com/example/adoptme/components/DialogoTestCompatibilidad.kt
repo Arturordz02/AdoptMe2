@@ -56,16 +56,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.adoptme.R
 import com.example.adoptme.model.Pet
-import com.example.adoptme.ui.theme.AdoptCardWhite
-import com.example.adoptme.ui.theme.AdoptMeBg
 import com.example.adoptme.ui.theme.AdoptOrange
 import com.example.adoptme.ui.theme.AdoptOrangeDark
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
 import com.example.adoptme.ui.theme.AdoptTealLight
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-import com.example.adoptme.ui.theme.BorderWarm
 import com.example.adoptme.ui.theme.StatusOrangeBg
 import com.example.adoptme.ui.theme.StatusOrangeText
 
@@ -297,7 +292,7 @@ fun DialogoTestCompatibilidad(
                 .widthIn(max = 540.dp)
                 .fillMaxHeight(0.92f),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = AdoptMeBg),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -388,7 +383,7 @@ fun DialogoTestCompatibilidad(
                                 text = "${((indicePregunta + 1) * 100) / totalPreguntas}%",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = AdoptTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
@@ -401,7 +396,7 @@ fun DialogoTestCompatibilidad(
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(4.dp)),
                             color = AdoptOrange,
-                            trackColor = BorderWarm
+                            trackColor = MaterialTheme.colorScheme.outline
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -525,10 +520,10 @@ fun DialogoTestCompatibilidad(
                                         mensajeError = ""
                                     },
                                     shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, BorderWarm),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("← Anterior", color = AdoptTextDark)
+                                    Text("← Anterior", color = MaterialTheme.colorScheme.onSurface)
                                 }
                             }
 
@@ -574,12 +569,12 @@ fun DialogoTestCompatibilidad(
                                 text = "Mascotas compatibles contigo",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = AdoptTextDark
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "${mascotasCoincidentes.size} recomendaciones ordenadas según tu perfil",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = AdoptTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
 
                             Spacer(modifier = Modifier.height(14.dp))
@@ -591,8 +586,8 @@ fun DialogoTestCompatibilidad(
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(16.dp),
-                                    colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                                    border = BorderStroke(1.dp, BorderWarm)
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                                 ) {
                                     Column(
                                         modifier = Modifier
@@ -606,7 +601,7 @@ fun DialogoTestCompatibilidad(
                                             text = "No encontramos mascotas compatibles con tus respuestas.",
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = AdoptTextDark,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             textAlign = TextAlign.Center
                                         )
                                         Spacer(modifier = Modifier.height(14.dp))
@@ -641,8 +636,8 @@ fun DialogoTestCompatibilidad(
                                         Card(
                                             modifier = Modifier.fillMaxWidth(),
                                             shape = RoundedCornerShape(16.dp),
-                                            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                                            border = BorderStroke(1.dp, BorderWarm),
+                                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                         ) {
                                             Column(modifier = Modifier.padding(14.dp)) {
@@ -692,7 +687,7 @@ fun DialogoTestCompatibilidad(
                                                                 text = mascota.name,
                                                                 style = MaterialTheme.typography.titleMedium,
                                                                 fontWeight = FontWeight.Bold,
-                                                                color = AdoptTextDark
+                                                                color = MaterialTheme.colorScheme.onSurface
                                                             )
 
                                                             // Insignia de compatibilidad
@@ -715,7 +710,7 @@ fun DialogoTestCompatibilidad(
                                                         Text(
                                                             text = "${mascota.species} • ${mascota.breed} • ${mascota.age}",
                                                             style = MaterialTheme.typography.bodySmall,
-                                                            color = AdoptTextSecondary,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
                                                         )
@@ -723,7 +718,7 @@ fun DialogoTestCompatibilidad(
                                                         Text(
                                                             text = "📍 ${mascota.location}",
                                                             style = MaterialTheme.typography.labelSmall,
-                                                            color = AdoptTextSecondary
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
 
                                                         Spacer(modifier = Modifier.height(4.dp))
@@ -736,8 +731,8 @@ fun DialogoTestCompatibilidad(
                                                 // Explicación de la compatibilidad
                                                 Surface(
                                                     shape = RoundedCornerShape(8.dp),
-                                                    color = AdoptMeBg,
-                                                    border = BorderStroke(1.dp, BorderWarm),
+                                                    color = MaterialTheme.colorScheme.background,
+                                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     Row(
@@ -748,7 +743,7 @@ fun DialogoTestCompatibilidad(
                                                         Text(
                                                             text = coincidencia.explicacion,
                                                             style = MaterialTheme.typography.bodySmall,
-                                                            color = AdoptTextDark
+                                                            color = MaterialTheme.colorScheme.onSurface
                                                         )
                                                     }
                                                 }
@@ -875,7 +870,7 @@ private fun TituloPregunta(icono: String, titulo: String) {
             text = titulo,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = AdoptTextDark
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -887,9 +882,9 @@ private fun TarjetaOpcionVertical(
     estaSeleccionado: Boolean,
     seleccionar: () -> Unit
 ) {
-    val colorFondo = if (estaSeleccionado) AdoptTealLight else AdoptCardWhite
-    val borde = if (estaSeleccionado) AdoptTeal else BorderWarm
-    val colorTexto = if (estaSeleccionado) AdoptTealDark else AdoptTextDark
+    val colorFondo = if (estaSeleccionado) AdoptTealLight else MaterialTheme.colorScheme.surface
+    val borde = if (estaSeleccionado) AdoptTeal else MaterialTheme.colorScheme.outline
+    val colorTexto = if (estaSeleccionado) AdoptTealDark else MaterialTheme.colorScheme.onSurface
 
     Surface(
         onClick = seleccionar,
@@ -916,7 +911,7 @@ private fun TarjetaOpcionVertical(
                     Text(
                         text = subtitulo,
                         style = MaterialTheme.typography.bodySmall,
-                        color = AdoptTextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }

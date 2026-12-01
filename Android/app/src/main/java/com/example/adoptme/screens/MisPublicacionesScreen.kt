@@ -62,15 +62,10 @@ import com.example.adoptme.R
 import com.example.adoptme.components.ContenedorActualizacionDeslizante
 import com.example.adoptme.components.InsigniaEstado
 import com.example.adoptme.model.Pet
-import com.example.adoptme.ui.theme.AdoptCardWhite
-import com.example.adoptme.ui.theme.AdoptMeBg
 import com.example.adoptme.ui.theme.AdoptOrange
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
 import com.example.adoptme.ui.theme.AdoptTealLight
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
-import com.example.adoptme.ui.theme.BorderWarm
 import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
 
 fun resolverMensajeErrorEdicionMascota(codigoHttp: Int): String {
@@ -133,7 +128,7 @@ fun MisPublicacionesScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AdoptMeBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp)
@@ -168,13 +163,13 @@ fun MisPublicacionesScreen(
             text = "🐾 Mis publicaciones",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = AdoptTextDark
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
             text = "Mascotas que has puesto en adopción responsable.",
             style = MaterialTheme.typography.bodyMedium,
-            color = AdoptTextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
         )
 
@@ -245,8 +240,8 @@ fun MisPublicacionesScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                border = BorderStroke(1.dp, BorderWarm)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(
                     modifier = Modifier
@@ -260,13 +255,13 @@ fun MisPublicacionesScreen(
                         text = "Todavía no has publicado ninguna mascota.",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = AdoptTextDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Puedes publicar mascotas desde la opción 'Publicar una mascota' en tu perfil.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = AdoptTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -284,8 +279,8 @@ fun MisPublicacionesScreen(
                             .fillMaxWidth()
                             .padding(bottom = 16.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
-                        border = BorderStroke(1.dp, BorderWarm),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Column {
@@ -312,12 +307,12 @@ fun MisPublicacionesScreen(
                                             text = mascota.name,
                                             style = MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = AdoptTextDark
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = "${mascota.species} • ${mascota.breed}",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = AdoptTextSecondary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
 
@@ -345,14 +340,14 @@ fun MisPublicacionesScreen(
                                 Text(
                                     text = "Edad: ${mascota.age} • Sexo: ${mascota.gender}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = AdoptTextDark,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Medium
                                 )
 
                                 Text(
                                     text = "📍 ${mascota.location}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = AdoptTextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
                                 )
 
@@ -360,7 +355,7 @@ fun MisPublicacionesScreen(
                                     Text(
                                         text = "Descripción: ${mascota.description}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = AdoptTextDark,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 2,
                                         modifier = Modifier.padding(bottom = 12.dp)
                                     )
@@ -628,7 +623,7 @@ fun DialogoEditarMascota(
                 Text(
                     text = "Editar publicación",
                     fontWeight = FontWeight.Bold,
-                    color = AdoptTextDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         },
@@ -658,7 +653,7 @@ fun DialogoEditarMascota(
                 }
 
                 // 1. Nombre
-                Text("Nombre *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Nombre *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 OutlinedTextField(
                     value = nombre,
@@ -677,7 +672,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 2. Especie (RN-02)
-                Text("Especie * (Perro, Gato o Conejo)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Especie * (Perro, Gato o Conejo)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -687,8 +682,8 @@ fun DialogoEditarMascota(
                         val seleccionada = especie.equals(opcion, ignoreCase = true)
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (seleccionada) AdoptOrange else AdoptMeBg,
-                            border = BorderStroke(1.dp, if (seleccionada) AdoptOrange else BorderWarm),
+                            color = if (seleccionada) AdoptOrange else MaterialTheme.colorScheme.background,
+                            border = BorderStroke(1.dp, if (seleccionada) AdoptOrange else MaterialTheme.colorScheme.outline),
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable(enabled = !guardando) {
@@ -702,7 +697,7 @@ fun DialogoEditarMascota(
                             ) {
                                 Text(
                                     text = opcion,
-                                    color = if (seleccionada) Color.White else AdoptTextDark,
+                                    color = if (seleccionada) Color.White else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 13.sp
                                 )
@@ -714,7 +709,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 3. Raza
-                Text("Raza *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Raza *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 OutlinedTextField(
                     value = raza,
@@ -733,7 +728,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 4. Edad
-                Text("Edad * (Ej: 2 años y 6 meses, 1 año o Menos de 1 mes)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Edad * (Ej: 2 años y 6 meses, 1 año o Menos de 1 mes)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 OutlinedTextField(
                     value = edad,
@@ -752,7 +747,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 5. Sexo
-                Text("Sexo *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Sexo *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -762,8 +757,8 @@ fun DialogoEditarMascota(
                         val seleccionada = genero.equals(opcion, ignoreCase = true)
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (seleccionada) AdoptTeal else AdoptMeBg,
-                            border = BorderStroke(1.dp, if (seleccionada) AdoptTeal else BorderWarm),
+                            color = if (seleccionada) AdoptTeal else MaterialTheme.colorScheme.background,
+                            border = BorderStroke(1.dp, if (seleccionada) AdoptTeal else MaterialTheme.colorScheme.outline),
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable(enabled = !guardando) {
@@ -777,7 +772,7 @@ fun DialogoEditarMascota(
                             ) {
                                 Text(
                                     text = if (opcion == "Macho") "♂ Macho" else "♀ Hembra",
-                                    color = if (seleccionada) Color.White else AdoptTextDark,
+                                    color = if (seleccionada) Color.White else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 13.sp
                                 )
@@ -789,7 +784,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 6. Estado de publicación
-                Text("Estado *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Estado *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -800,8 +795,8 @@ fun DialogoEditarMascota(
                                 (opcion == "Adoptado" && estado.equals("Adoptada", ignoreCase = true))
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (seleccionada) AdoptTealDark else AdoptMeBg,
-                            border = BorderStroke(1.dp, if (seleccionada) AdoptTealDark else BorderWarm),
+                            color = if (seleccionada) AdoptTealDark else MaterialTheme.colorScheme.background,
+                            border = BorderStroke(1.dp, if (seleccionada) AdoptTealDark else MaterialTheme.colorScheme.outline),
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable(enabled = !guardando) {
@@ -815,7 +810,7 @@ fun DialogoEditarMascota(
                             ) {
                                 Text(
                                     text = opcion,
-                                    color = if (seleccionada) Color.White else AdoptTextDark,
+                                    color = if (seleccionada) Color.White else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (seleccionada) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 12.sp
                                 )
@@ -827,7 +822,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 7. Ubicación
-                Text("Ubicación o distrito *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Ubicación o distrito *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 OutlinedTextField(
                     value = ubicacion,
@@ -873,7 +868,7 @@ fun DialogoEditarMascota(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // 8. Descripción
-                Text("Descripción *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = AdoptTextDark)
+                Text("Descripción *", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(modifier = Modifier.height(4.dp))
                 OutlinedTextField(
                     value = descripcion,

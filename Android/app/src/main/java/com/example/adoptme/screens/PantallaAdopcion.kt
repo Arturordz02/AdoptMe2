@@ -418,6 +418,14 @@ fun PantallaAdopcion(
             )
         }
 
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "Usa el mapa para completar la dirección. Solo se enviará el texto que confirmes.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
         Spacer(modifier = Modifier.height(18.dp))
 
         // SECCIÓN 2: ENTORNO Y HOGAR

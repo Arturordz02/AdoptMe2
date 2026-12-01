@@ -67,12 +67,9 @@ import com.example.adoptme.components.InsigniaEstado
 import com.example.adoptme.location.LocationHelper
 import com.example.adoptme.model.CentroAdopcion
 import com.example.adoptme.model.Pet
-import com.example.adoptme.ui.theme.AdoptCardWhite
 import com.example.adoptme.ui.theme.AdoptOrange
 import com.example.adoptme.ui.theme.AdoptTeal
 import com.example.adoptme.ui.theme.AdoptTealDark
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
 import com.example.adoptme.utils.HaversineUtil
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptor
@@ -135,10 +132,23 @@ fun resolverIconoMascota(
     }
 }
 
+fun tieneCoordenadasValidasCentro(centro: CentroAdopcion?): Boolean {
+    return centro?.latitud != null && centro.longitud != null
+}
+
+fun resolverPosicionInicialMapa(centroEnfocado: CentroAdopcion?): Pair<Double, Double> {
+    return if (tieneCoordenadasValidasCentro(centroEnfocado)) {
+        centroEnfocado!!.latitud!! to centroEnfocado.longitud!!
+    } else {
+        CENTRO_LIMA.latitude to CENTRO_LIMA.longitude
+    }
+}
+
 @Composable
 fun MapaAdopcionesScreen(
     mascotas: List<Pet>,
     centros: List<CentroAdopcion> = emptyList(),
+    centroEnfocadoInicial: CentroAdopcion? = null,
     volver: () -> Unit = {},
     onVerDetalleMascota: (Pet) -> Unit = {},
     onContactarCentro: (idCentro: Int, nombreCentro: String, correoCentro: String, ubicacion: String) -> Unit = { _, _, _, _ -> },
@@ -154,13 +164,38 @@ fun MapaAdopcionesScreen(
     val iconoCentro = remember(contexto) { obtenerBitmapDescriptor(contexto, R.drawable.ic_marcador_centro, 44) }
 
     var filtroTipo by remember { mutableStateOf("todos") } // "todos", "mascotas", "centros"
-    var elementoSeleccionado by remember { mutableStateOf<ElementoMapa?>(null) }
+    var elementoSeleccionado by remember(centroEnfocadoInicial?.id) {
+        mutableStateOf<ElementoMapa?>(
+            if (tieneCoordenadasValidasCentro(centroEnfocadoInicial)) {
+                ElementoMapa.Centro(centroEnfocadoInicial!!)
+            } else {
+                null
+            }
+        )
+    }
     var ubicacionUsuario by remember { mutableStateOf<LatLng?>(null) }
     var centrandoGps by remember { mutableStateOf(false) }
     var mostrarExplicacionPermiso by remember { mutableStateOf(false) }
 
+    val posInicial = remember(centroEnfocadoInicial?.id) {
+        resolverPosicionInicialMapa(centroEnfocadoInicial)
+    }
+    val zoomInicial = if (tieneCoordenadasValidasCentro(centroEnfocadoInicial)) 15f else 12f
     val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(CENTRO_LIMA, 12f)
+        position = CameraPosition.fromLatLngZoom(LatLng(posInicial.first, posInicial.second), zoomInicial)
+    }
+
+    LaunchedEffect(centroEnfocadoInicial?.id) {
+        if (tieneCoordenadasValidasCentro(centroEnfocadoInicial)) {
+            filtroTipo = "todos"
+            elementoSeleccionado = ElementoMapa.Centro(centroEnfocadoInicial!!)
+            cameraPositionState.animate(
+                CameraUpdateFactory.newLatLngZoom(
+                    LatLng(centroEnfocadoInicial.latitud!!, centroEnfocadoInicial.longitud!!),
+                    15f
+                )
+            )
+        }
     }
 
     val lanzadorPermisosUbicacion = rememberLauncherForActivityResult(
@@ -270,7 +305,7 @@ fun MapaAdopcionesScreen(
                 .statusBarsPadding()
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             shape = RoundedCornerShape(16.dp),
-            color = AdoptCardWhite.copy(alpha = 0.95f),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
             tonalElevation = 4.dp
         ) {
@@ -306,12 +341,12 @@ fun MapaAdopcionesScreen(
                             text = "🗺️ Mapa de Adopciones",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = AdoptTextDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "${mascotasConUbicacion.size} mascotas y ${centrosConUbicacion.size} centros geolocalizados",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AdoptTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -379,7 +414,7 @@ fun MapaAdopcionesScreen(
                     }
                 },
                 shape = CircleShape,
-                color = AdoptCardWhite,
+                color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, AdoptTeal),
                 tonalElevation = 6.dp,
                 modifier = Modifier.size(46.dp)
@@ -417,7 +452,7 @@ fun MapaAdopcionesScreen(
                         .widthIn(max = 520.dp)
                         .heightIn(max = 280.dp),
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
                 ) {
@@ -466,7 +501,7 @@ fun MapaAdopcionesScreen(
                                                 text = pet.name,
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = AdoptTextDark
+                                                color = MaterialTheme.colorScheme.onSurface
                                             )
                                             InsigniaEstado(estado = pet.status)
                                         }
@@ -474,7 +509,7 @@ fun MapaAdopcionesScreen(
                                         Text(
                                             text = "${pet.species} · ${pet.breed} · ${pet.age}",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = AdoptTextSecondary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
 
                                         Text(
@@ -503,7 +538,7 @@ fun MapaAdopcionesScreen(
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_close),
                                             contentDescription = "Cerrar",
-                                            tint = AdoptTextSecondary,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -564,7 +599,7 @@ fun MapaAdopcionesScreen(
                                             text = centro.nombre,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
-                                            color = AdoptTextDark,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -576,7 +611,7 @@ fun MapaAdopcionesScreen(
                                         Text(
                                             text = "🕒 ${centro.horarioAtencion}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = AdoptTextSecondary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         if (distanciaKm != null) {
                                             Text(
@@ -595,7 +630,7 @@ fun MapaAdopcionesScreen(
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_close),
                                             contentDescription = "Cerrar",
-                                            tint = AdoptTextSecondary,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }

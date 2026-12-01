@@ -71,6 +71,14 @@ import kotlinx.coroutines.launch
 
 fun debeMostrarAccesoRapidoDemostracion(esDebug: Boolean = BuildConfig.DEBUG): Boolean = esDebug
 
+fun resolverMensajeRecuperacionContrasena(esDebug: Boolean = BuildConfig.DEBUG): String {
+    return if (esDebug) {
+        "La recuperación automática de contraseña aún no está disponible en esta versión. Si utilizas una cuenta demostrativa, puedes usar el acceso rápido disponible en la versión de demostración."
+    } else {
+        "La recuperación automática de contraseña aún no está disponible. Contacta con el responsable de la plataforma."
+    }
+}
+
 @Composable
 fun PantallaInicioSesion(
     iniciarSesion: (
@@ -100,6 +108,7 @@ fun PantallaInicioSesion(
     val coroutineScope = rememberCoroutineScope()
     var iniciandoSesion by remember { mutableStateOf(false) }
     var mostrarDialogoTerminos by remember { mutableStateOf(false) }
+    var mostrarDialogoRecuperacion by remember { mutableStateOf(false) }
 
     fun procesarInicioSesion(correoParam: String? = null, contrasenaParam: String? = null) {
         val emailObjetivo = correoParam ?: correo
@@ -152,7 +161,7 @@ fun PantallaInicioSesion(
                         mensajeError = "El servidor está iniciando. Intenta nuevamente en unos segundos."
                     }
                     else -> {
-                        mensajeError = "No se pudo iniciar sesión. Código: ${respuesta.code()}"
+                        mensajeError = "No se pudo iniciar sesión en este momento. Intenta nuevamente."
                     }
                 }
             } catch (e: Exception) {
@@ -166,7 +175,7 @@ fun PantallaInicioSesion(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AdoptMeBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
@@ -412,10 +421,10 @@ fun PantallaInicioSesion(
                 ) {
                     Text(
                         text = "¿Olvidaste tu contraseña?",
-                        color = AdoptOrange,
+                        color = MaterialTheme.colorScheme.secondary,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable { }
+                        modifier = Modifier.clickable { mostrarDialogoRecuperacion = true }
                     )
                 }
 
@@ -603,12 +612,36 @@ fun PantallaInicioSesion(
                     Text(
                         text = "📜 Términos de Adopción y Política de Privacidad",
                         style = MaterialTheme.typography.bodySmall,
-                        color = AdoptTealDark,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium
                     )
                 }
             }
         }
+    }
+
+    if (mostrarDialogoRecuperacion) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { mostrarDialogoRecuperacion = false },
+            title = {
+                Text(
+                    text = "Recuperación de contraseña",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = resolverMensajeRecuperacionContrasena(),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(onClick = { mostrarDialogoRecuperacion = false }) {
+                    Text("Entendido")
+                }
+            }
+        )
     }
 
     if (mostrarDialogoTerminos) {

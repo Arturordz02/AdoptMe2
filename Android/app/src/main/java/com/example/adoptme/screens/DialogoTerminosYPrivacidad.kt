@@ -1,9 +1,6 @@
 package com.example.adoptme.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +17,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -34,25 +30,79 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.adoptme.R
-import com.example.adoptme.ui.theme.AdoptCardWhite
-import com.example.adoptme.ui.theme.AdoptMeBg
-import com.example.adoptme.ui.theme.AdoptOrange
-import com.example.adoptme.ui.theme.AdoptTeal
-import com.example.adoptme.ui.theme.AdoptTextDark
-import com.example.adoptme.ui.theme.AdoptTextSecondary
 
-/**
- * Diálogo accesible de Política de Privacidad y Términos y Condiciones.
- * Entrega #4: Transparencia en el uso de geolocalización, permisos y datos.
- */
+data class SeccionLegal(
+    val titulo: String,
+    val cuerpo: String
+)
+
+fun obtenerSeccionesPrivacidad(): List<SeccionLegal> = listOf(
+    SeccionLegal(
+        titulo = "1. Identidad y finalidad de AdoptMe",
+        cuerpo = "AdoptMe es una plataforma académica sin fines de lucro orientada a conectar a personas interesadas en adoptar (Adoptantes) con Centros de adopción verificados, promoviendo la adopción responsable de mascotas."
+    ),
+    SeccionLegal(
+        titulo = "2. Datos personales recopilados",
+        cuerpo = "Al registrarte, editar tu perfil o enviar una solicitud de adopción se recopilan, según la acción que realices: nombre, correo electrónico, número de teléfono, dirección o distrito de residencia, tipo de vivienda, disponibilidad, experiencia previa y motivación para adoptar."
+    ),
+    SeccionLegal(
+        titulo = "3. Ubicación y Google Maps",
+        cuerpo = "El permiso de ubicación es opcional y se utiliza únicamente bajo tu acción directa para mostrar mapas interactivos mediante Google Maps, calcular distancias aproximadas y completar direcciones mediante geocodificación. AdoptMe no realiza seguimiento de ubicación en segundo plano. En las solicitudes de adopción puedes elegir un punto en el mapa para autocompletar la dirección, pero solo se envía al servidor la dirección textual que confirmes."
+    ),
+    SeccionLegal(
+        titulo = "4. Cámara, galería y almacenamiento de imágenes",
+        cuerpo = "La cámara y la selección de imágenes de tu galería se activan únicamente cuando decides adjuntar una fotografía. AdoptMe no explora toda tu galería ni toma fotos en segundo plano. Tanto las fotografías de las mascotas como los logotipos institucionales de los Centros se almacenan en el servicio en la nube Cloudinary y su enlace se asocia en nuestra base de datos."
+    ),
+    SeccionLegal(
+        titulo = "5. Historial, favoritos y preferencias en el dispositivo",
+        cuerpo = "Tu historial de mascotas visitadas, tu lista de favoritos y tus preferencias de apariencia y catálogo se guardan localmente en tu propio dispositivo para mejorar tu experiencia. Estos datos locales no se sincronizan entre distintos dispositivos."
+    ),
+    SeccionLegal(
+        titulo = "6. Chat y notificaciones locales",
+        cuerpo = "La mensajería y los avisos dentro de la aplicación tienen alcance demostrativo y se guardan únicamente en este dispositivo, sin sincronización remota entre dispositivos. Las respuestas automáticas iniciales mostradas en el chat forman parte de la demostración y no representan mensajes reales enviados por un Centro."
+    ),
+    SeccionLegal(
+        titulo = "7. Roles y visibilidad de la información",
+        cuerpo = "Los Adoptantes ven el catálogo público de mascotas de Centros activos y el estado de sus propias solicitudes. Los Centros reciben los datos de las solicitudes enviadas a sus mascotas para poder evaluarlas. Los Administradores pueden revisar cuentas de Centros, apelaciones, publicaciones y solicitudes para moderar la plataforma."
+    ),
+    SeccionLegal(
+        titulo = "8. Sesión y cierre por inactividad",
+        cuerpo = "Al iniciar sesión se utiliza un token de sesión autenticado. Por seguridad, tu sesión se cierra automáticamente después de 10 minutos reales de inactividad o cuando el servidor indica que la sesión ha vencido."
+    ),
+    SeccionLegal(
+        titulo = "9. Conservación histórica y eliminación",
+        cuerpo = "Los Centros o Administradores pueden editar o eliminar publicaciones que no tengan solicitudes vinculadas. Cuando una mascota ya cuenta con solicitudes de adopción registradas, el sistema impide eliminarla para conservar el historial y la trazabilidad."
+    )
+)
+
+fun obtenerSeccionesTerminos(): List<SeccionLegal> = listOf(
+    SeccionLegal(
+        titulo = "1. Compromiso de adopción responsable",
+        cuerpo = "AdoptMe promueve el bienestar animal en el marco de la Ley N.º 30407. Queda prohibida la venta, comercialización o explotación de animales dentro de la plataforma."
+    ),
+    SeccionLegal(
+        titulo = "2. Registro de Adoptantes",
+        cuerpo = "El Adoptante se compromete a proporcionar información veraz al registrarse y al completar formularios de adopción. Enviar una solicitud no garantiza la aprobación automática, ya que cada Centro evalúa la idoneidad del hogar."
+    ),
+    SeccionLegal(
+        titulo = "3. Registro y Política de Centros",
+        cuerpo = "Todo Centro de adopción debe brindar datos institucionales verídicos, usar de forma responsable y confidencial los datos de los postulantes recibidos en cada solicitud, realizar publicaciones legítimas de animales bajo su cuidado y responder de manera oportuna y fundamentada a las solicitudes."
+    ),
+    SeccionLegal(
+        titulo = "4. Revisión, suspensión y apelación de Centros",
+        cuerpo = "Los Centros nuevos o que modifiquen datos sensibles quedan sujetos a revisión administrativa antes de aparecer en el catálogo público. Un Administrador puede suspender temporalmente un Centro ante incidencias, y el Centro puede presentar una apelación formal desde la aplicación para su revisión."
+    ),
+    SeccionLegal(
+        titulo = "5. Limitaciones de la versión académica",
+        cuerpo = "Esta aplicación corresponde a una versión académica y demostrativa. Algunas funciones complementarias como la mensajería y los avisos locales operan únicamente en el dispositivo, mientras que el catálogo, usuarios, Centros y solicitudes de adopción se gestionan de forma remota."
+    )
+)
+
 @Composable
 fun DialogoTerminosYPrivacidad(
     pestanaInicial: Int = 0, // 0 = Privacidad, 1 = Términos
@@ -65,6 +115,8 @@ fun DialogoTerminosYPrivacidad(
     onCerrar: () -> Unit = alCerrar
 ) {
     var pestanaSeleccionada by remember { mutableIntStateOf(pestanaInicial) }
+    val seccionesPrivacidad = remember { obtenerSeccionesPrivacidad() }
+    val seccionesTerminos = remember { obtenerSeccionesTerminos() }
 
     Dialog(
         onDismissRequest = onCerrar,
@@ -76,12 +128,10 @@ fun DialogoTerminosYPrivacidad(
                 .widthIn(max = 560.dp)
                 .fillMaxHeight(0.88f),
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = AdoptCardWhite),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-
-                // Cabecera con selector de pestaña
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -91,7 +141,7 @@ fun DialogoTerminosYPrivacidad(
                         text = if (pestanaSeleccionada == 0) "🛡️ Política de Privacidad" else "📜 Términos y Condiciones",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = AdoptTextDark
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -99,46 +149,45 @@ fun DialogoTerminosYPrivacidad(
 
                 TabRow(
                     selectedTabIndex = pestanaSeleccionada,
-                    containerColor = AdoptMeBg,
-                    contentColor = AdoptTeal
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.primary
                 ) {
                     Tab(
                         selected = pestanaSeleccionada == 0,
                         onClick = { pestanaSeleccionada = 0 },
-                        text = { Text("Privacidad y GPS", fontWeight = FontWeight.SemiBold) }
+                        text = { Text("Privacidad", fontWeight = FontWeight.SemiBold) }
                     )
                     Tab(
                         selected = pestanaSeleccionada == 1,
                         onClick = { pestanaSeleccionada = 1 },
-                        text = { Text("Términos de Uso", fontWeight = FontWeight.SemiBold) }
+                        text = { Text("Términos", fontWeight = FontWeight.SemiBold) }
                     )
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Contenido desplazable con scroll
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (pestanaSeleccionada == 0) {
-                        SeccionPrivacidad()
-                    } else {
-                        SeccionTerminos()
+                    val lista = if (pestanaSeleccionada == 0) seccionesPrivacidad else seccionesTerminos
+                    lista.forEach { seccion ->
+                        ParrafoInformativo(titulo = seccion.titulo, cuerpo = seccion.cuerpo)
                     }
 
                     if (yaAceptado && fechaAceptacion != null) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Surface(
-                            color = AdoptTeal.copy(alpha = 0.12f),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = "✅ Aceptaste estos términos y políticas el $fechaAceptacion",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = AdoptTeal,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(10.dp)
                             )
@@ -148,7 +197,6 @@ fun DialogoTerminosYPrivacidad(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Botones de acción
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -168,7 +216,10 @@ fun DialogoTerminosYPrivacidad(
                                 onAceptar()
                                 onCerrar()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = AdoptTeal),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text("Aceptar y Continuar", fontWeight = FontWeight.Bold)
@@ -181,71 +232,19 @@ fun DialogoTerminosYPrivacidad(
 }
 
 @Composable
-private fun SeccionPrivacidad() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ParrafoInformativo(
-            titulo = "1. Uso de fotografías y almacenamiento en la nube",
-            cuerpo = "Las fotografías que captures con la cámara o selecciones desde tu galería privada se emplean exclusivamente para publicar fichas de mascotas. Las imágenes procesadas se almacenan de forma segura en la infraestructura de Cloudinary, y su URL pública HTTPS se asocia al registro de la mascota en nuestra base de datos Neon PostgreSQL para que otros usuarios puedan visualizarla."
-        )
-        ParrafoInformativo(
-            titulo = "2. Acceso granular a galería mediante Photo Picker",
-            cuerpo = "AdoptMe utiliza el Photo Picker oficial de Android. La aplicación no inspecciona toda tu galería ni solicita permisos amplios de almacenamiento; solo recibe acceso temporal a la fotografía específica que tú selecciones de manera explícita."
-        )
-        ParrafoInformativo(
-            titulo = "3. Uso exclusivo y voluntario de la cámara",
-            cuerpo = "El acceso a la cámara se solicita únicamente cuando pulsas 'Tomar foto' dentro del formulario. AdoptMe no captura imágenes ni graba video en segundo plano bajo ninguna circunstancia."
-        )
-        ParrafoInformativo(
-            titulo = "4. Finalidad del permiso de ubicación",
-            cuerpo = "AdoptMe solicita acceso a tu ubicación aproximada o precisa (GPS) exclusivamente para calcular la distancia a centros de adopción y mascotas cercanas, así como para posicionar el mapa interactivo. Ni la ubicación ni las fotografías se emplean para rastreo continuo."
-        )
-        ParrafoInformativo(
-            titulo = "5. No almacenamos tu ubicación en tiempo real",
-            cuerpo = "Tu ubicación actual es procesada localmente en tu dispositivo. AdoptMe NO rastrea, no almacena en segundo plano ni envía tus coordenadas personales a ningún servidor sin tu consentimiento expreso."
-        )
-        ParrafoInformativo(
-            titulo = "6. Eliminación de datos y fotografías",
-            cuerpo = "El usuario creador o un Administrador pueden eliminar su publicación en cualquier momento desde la aplicación. Dicha acción remueve el registro en la base de datos y elimina el recurso multimedia alojado en Cloudinary."
-        )
-    }
-}
-
-@Composable
-private fun SeccionTerminos() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ParrafoInformativo(
-            titulo = "1. Compromiso de Adopción Responsable (Ley N.º 30407)",
-            cuerpo = "AdoptMe es una plataforma sin fines de lucro destinada a conectar rescatistas, albergues y adoptantes en el marco de la Ley de Protección y Bienestar Animal (Ley N.º 30407). Queda estrictamente prohibida la venta, comercialización o explotación de animales."
-        )
-        ParrafoInformativo(
-            titulo = "2. Veracidad de la Información y Fotografías",
-            cuerpo = "El usuario que publica una mascota se compromete a brindar datos verídicos sobre su estado de salud, temperamento, edad, ubicación aproximada y fotografías actuales y reales del animal."
-        )
-        ParrafoInformativo(
-            titulo = "3. Evaluación de Solicitudes",
-            cuerpo = "El envío de una solicitud de adopción no garantiza la entrega de la mascota. Cada centro o rescatista evalúa las postulaciones bajo sus propios criterios éticos y de seguridad."
-        )
-        ParrafoInformativo(
-            titulo = "4. Uso Seguro del Mapa",
-            cuerpo = "Se recomienda realizar las visitas y entregas en lugares públicos y seguros, o en las instalaciones oficiales de los centros de adopción verificados."
-        )
-    }
-}
-
-@Composable
 private fun ParrafoInformativo(titulo: String, cuerpo: String) {
     Column {
         Text(
             text = titulo,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = AdoptTextDark
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(3.dp))
         Text(
             text = cuerpo,
             style = MaterialTheme.typography.bodyMedium,
-            color = AdoptTextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 19.sp
         )
     }

@@ -140,7 +140,8 @@ fun PantallaChat(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
 
                     Row(
@@ -152,7 +153,7 @@ fun PantallaChat(
                             color = if (rolUsuario == "Centro") MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
-                                text = if (rolUsuario == "Centro") "Centro (id #$idCentro)" else "Centro #$idCentro",
+                                text = "Modo local",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (rolUsuario == "Centro") MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontWeight = FontWeight.SemiBold,
@@ -161,14 +162,34 @@ fun PantallaChat(
                         }
 
                         Text(
-                            text = if (rolUsuario == "Centro") "$nombreCentro · Mensajería local demostrativa" else "Mensajería local demostrativa",
+                            text = if (rolUsuario == "Centro") {
+                                "$nombreCentro · Mensajería demostrativa guardada únicamente en este dispositivo."
+                            } else {
+                                "Mensajería demostrativa guardada únicamente en este dispositivo."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
                 }
             }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Mensajería demostrativa guardada únicamente en este dispositivo. Las respuestas automáticas forman parte de la demostración.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+            )
         }
 
         Spacer(modifier = Modifier.height(10.dp))
