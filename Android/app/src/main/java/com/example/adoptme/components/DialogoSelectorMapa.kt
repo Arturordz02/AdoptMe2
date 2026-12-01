@@ -80,6 +80,7 @@ fun DialogoSelectorMapa(
 ) {
     val contexto = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    var yaConfirmado by remember { mutableStateOf(false) }
 
     var puntoSeleccionado by remember {
         mutableStateOf(
@@ -416,6 +417,8 @@ fun DialogoSelectorMapa(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
+                            if (yaConfirmado) return@Button
+                            yaConfirmado = true
                             val finalRes = resultadoGeocodificacion ?: ReverseGeocodingHelper.resultadoFallback(
                                 puntoSeleccionado.latitude,
                                 puntoSeleccionado.longitude,
@@ -432,6 +435,7 @@ fun DialogoSelectorMapa(
                                 finalRes.distrito.ifBlank { finalRes.direccionCompleta }
                             )
                         },
+                        enabled = !yaConfirmado,
                         colors = ButtonDefaults.buttonColors(containerColor = AdoptOrange),
                         shape = RoundedCornerShape(10.dp)
                     ) {

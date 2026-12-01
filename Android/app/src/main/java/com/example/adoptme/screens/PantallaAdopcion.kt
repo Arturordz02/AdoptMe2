@@ -51,9 +51,52 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.adoptme.R
+import com.example.adoptme.components.DialogoSelectorMapa
 import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.model.Pet
 import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
+
+enum class OrigenDireccionSolicitud {
+    MANUAL,
+    MAPA,
+    MAPA_EDITADA
+}
+
+/**
+ * Construye una dirección legible a partir de la geocodificación inversa del mapa,
+ * evitando duplicar el distrito y conservando [direccionActual] si el mapa no devolvió dirección útil.
+ */
+fun construirDireccionDesdeMapa(
+    direccionActual: String,
+    direccionGeocodificada: String?,
+    distrito: String?,
+    fueEncontrada: Boolean
+): String {
+    if (!fueEncontrada) return direccionActual
+    val dirLimpia = direccionGeocodificada?.trim().orEmpty()
+    val distLimpio = distrito?.trim().orEmpty()
+
+    // Nunca concatenar coordenadas crudas dentro del campo de dirección
+    val dirUtil = if (dirLimpia.startsWith("Coordenadas:", ignoreCase = true)) "" else dirLimpia
+
+    if (dirUtil.isEmpty() && distLimpio.isEmpty()) return direccionActual
+    if (dirUtil.isEmpty()) return distLimpio
+    if (distLimpio.isEmpty()) return dirUtil
+
+    return if (dirUtil.contains(distLimpio, ignoreCase = true)) {
+        dirUtil
+    } else {
+        "$dirUtil, $distLimpio"
+    }
+}
+
+fun aplicarEdicionManualDireccion(origenActual: OrigenDireccionSolicitud): OrigenDireccionSolicitud {
+    return if (origenActual == OrigenDireccionSolicitud.MAPA) {
+        OrigenDireccionSolicitud.MAPA_EDITADA
+    } else {
+        origenActual
+    }
+}
 
 @Composable
 fun PantallaAdopcion(
@@ -77,6 +120,11 @@ fun PantallaAdopcion(
     // Prellenado obligatorio con el correo del usuario que inició sesión
     var correo by rememberSaveable(correoUsuarioActual) { mutableStateOf(correoUsuarioActual) }
     var direccion by rememberSaveable { mutableStateOf("") }
+    var latitudMapa by rememberSaveable { mutableStateOf<Double?>(null) }
+    var longitudMapa by rememberSaveable { mutableStateOf<Double?>(null) }
+    var origenDireccion by rememberSaveable { mutableStateOf(OrigenDireccionSolicitud.MANUAL) }
+    var mostrarSelectorMapa by rememberSaveable { mutableStateOf(false) }
+    var avisoMapaError by remember { mutableStateOf<String?>(null) }
     var tipoVivienda by rememberSaveable { mutableStateOf("") }
     var disponibilidadTiempo by rememberSaveable { mutableStateOf("") }
     var experienciaPrevia by rememberSaveable { mutableStateOf("") }
@@ -308,15 +356,67 @@ fun PantallaAdopcion(
             value = direccion,
             onValueChange = {
                 direccion = it
+                origenDireccion = aplicarEdicionManualDireccion(origenDireccion)
+                avisoMapaError = null
                 if (mensajeError.isNotEmpty()) mensajeError = ""
             },
             label = { Text("Dirección o distrito de residencia *") },
             placeholder = { Text("Ej: Av. Las Palmeras 123, Miraflores") },
+            supportingText = {
+                val textoApoyo = when {
+                    avisoMapaError != null -> avisoMapaError!!
+                    origenDireccion == OrigenDireccionSolicitud.MAPA -> "📍 Dirección obtenida desde el mapa (puedes editarla)"
+                    origenDireccion == OrigenDireccionSolicitud.MAPA_EDITADA -> "✏️ Dirección ajustada manualmente"
+                    else -> "Escríbela manualmente o selecciónala en el mapa"
+                }
+                Text(
+                    text = textoApoyo,
+                    color = if (avisoMapaError != null) {
+                        MaterialTheme.colorScheme.error
+                    } else if (origenDireccion == OrigenDireccionSolicitud.MAPA) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    style = MaterialTheme.typography.labelSmall
+                )
+            },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             colors = adoptMeOutlinedTextFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        OutlinedButton(
+            onClick = {
+                if (!mostrarSelectorMapa && !enviando) {
+                    avisoMapaError = null
+                    mostrarSelectorMapa = true
+                }
+            },
+            enabled = !enviando && !mostrarSelectorMapa,
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.primary
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 46.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_location),
+                contentDescription = "Seleccionar en el mapa",
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Seleccionar en el mapa",
+                fontWeight = FontWeight.SemiBold
+            )
+        }
 
         Spacer(modifier = Modifier.height(18.dp))
 
@@ -513,7 +613,40 @@ fun PantallaAdopcion(
 
         Spacer(modifier = Modifier.height(24.dp))
     }
-}
+    }
+
+    if (mostrarSelectorMapa) {
+        DialogoSelectorMapa(
+            latitudInicial = latitudMapa,
+            longitudInicial = longitudMapa,
+            alConfirmarDetallado = { lat, lon, res ->
+                mostrarSelectorMapa = false
+                latitudMapa = lat
+                longitudMapa = lon
+                val nuevaDireccion = construirDireccionDesdeMapa(
+                    direccionActual = direccion,
+                    direccionGeocodificada = res.direccionCompleta,
+                    distrito = res.distrito,
+                    fueEncontrada = res.fueEncontrada
+                )
+                if (res.fueEncontrada && nuevaDireccion.isNotBlank()) {
+                    direccion = nuevaDireccion
+                    origenDireccion = OrigenDireccionSolicitud.MAPA
+                    avisoMapaError = null
+                    if (mensajeError.isNotEmpty()) mensajeError = ""
+                } else {
+                    avisoMapaError = res.mensajeFallback
+                        ?: "No se pudo obtener la dirección del mapa. Puedes escribirla manualmente."
+                }
+            },
+            alConfirmar = { _, _, _ ->
+                mostrarSelectorMapa = false
+            },
+            alDescartar = {
+                mostrarSelectorMapa = false
+            }
+        )
+    }
 }
 
 @Composable
