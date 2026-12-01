@@ -26,7 +26,7 @@ fun MascotaDto.toPet(): Pet {
         photoBitmap = null,
         imageUrl = imageUrl,
         imagePublicId = imagePublicId,
-        creadoPorCorreo = creadoPorCorreo,
+        creadoPorCorreo = creadoPorCorreo.orEmpty(),
         esRemota = id > 0,
         latitud = latitud,
         longitud = longitud,
@@ -47,7 +47,7 @@ fun Pet.toDto(): MascotaDto {
         description = description,
         imageUrl = imageUrl,
         imagePublicId = imagePublicId,
-        creadoPorCorreo = creadoPorCorreo,
+        creadoPorCorreo = creadoPorCorreo.orEmpty(),
         latitud = latitud,
         longitud = longitud,
         centroId = centroId

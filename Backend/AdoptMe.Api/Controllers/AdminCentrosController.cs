@@ -23,6 +23,13 @@ namespace AdoptMe.Api.Controllers
             _logger = logger;
         }
 
+        private static void LimpiarCamposSuspension(Centro centro)
+        {
+            centro.MotivoSuspension = null;
+            centro.FechaSuspension = null;
+            centro.SuspendidoPorAdminId = null;
+        }
+
         private int? ObtenerAdminId()
         {
             var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
@@ -212,6 +219,7 @@ namespace AdoptMe.Api.Controllers
 
             centro.Estado = "Aprobado";
             centro.Activo = true;
+            LimpiarCamposSuspension(centro);
             centro.MotivoRechazo = null;
             centro.FechaRevision = DateTime.UtcNow;
             centro.RevisadoPorUsuarioId = adminId;
@@ -368,9 +376,9 @@ namespace AdoptMe.Api.Controllers
             }
 
             centro.Activo = true;
+            LimpiarCamposSuspension(centro);
             centro.FechaReactivacion = DateTime.UtcNow;
             centro.FechaActualizacion = DateTime.UtcNow;
-            // Preservamos MotivoSuspension, FechaSuspension y SuspendidoPorAdminId para auditoría histórica
 
             await _context.SaveChangesAsync();
 
@@ -576,9 +584,9 @@ namespace AdoptMe.Api.Controllers
             apelacion.FechaRevision = DateTime.UtcNow;
             apelacion.RevisadoPorAdminId = adminId;
 
-            // 2. Reactivar el centro de adopción
+            // 2. Reactivar el centro de adopción limpiando atómicamente todos los campos de suspensión
             apelacion.Centro.Activo = true;
-            apelacion.Centro.MotivoSuspension = null;
+            LimpiarCamposSuspension(apelacion.Centro);
             apelacion.Centro.FechaReactivacion = DateTime.UtcNow;
             apelacion.Centro.FechaActualizacion = DateTime.UtcNow;
 

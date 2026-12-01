@@ -133,14 +133,14 @@ namespace AdoptMe.Api.Tests
             await context.SaveChangesAsync();
 
             var controller = CreateController(context, userId: 10, correo: "nuevo_correo_centro@adoptme.pe", rol: "Centro");
-            var payload = new Mascota
+            var payload = new ActualizarMascotaDto
             {
                 Name = "Rocky Actualizado",
                 Species = "Perro",
                 Breed = "Labrador",
                 Age = "3 años",
                 Gender = "Macho",
-                Status = "En evaluación",
+                Status = "En proceso",
                 Description = "Vacunado y cariñoso",
                 Location = "Miraflores, Lima",
                 Latitud = -12.1211,
@@ -149,10 +149,10 @@ namespace AdoptMe.Api.Tests
 
             var result = await controller.ActualizarMascota(1000, payload);
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var updated = Assert.IsType<Mascota>(okResult.Value);
+            var updated = Assert.IsType<MascotaPublicaDto>(okResult.Value);
             Assert.Equal("Rocky Actualizado", updated.Name);
             Assert.Equal("Miraflores, Lima", updated.Location);
-            Assert.Equal("En evaluación", updated.Status);
+            Assert.Equal("En proceso", updated.Status);
         }
 
         // Escenario 2: Los cambios editados persisten en la base de datos y se devuelven en GET /api/Mascotas
@@ -164,7 +164,7 @@ namespace AdoptMe.Api.Tests
             await context.SaveChangesAsync();
 
             var controller = CreateController(context, userId: 10, correo: "centro1@adoptme.pe", rol: "Centro");
-            var payload = new Mascota
+            var payload = new ActualizarMascotaDto
             {
                 Name = "Rocky Jr",
                 Species = "Perro",
@@ -181,7 +181,7 @@ namespace AdoptMe.Api.Tests
 
             var getController = CreateController(context, userId: 99, correo: "adoptante@adoptme.pe", rol: "Adoptante");
             var listado = await getController.ObtenerMascotas();
-            var mascotas = (listado.Value ?? ((listado.Result as OkObjectResult)?.Value as System.Collections.Generic.IEnumerable<Mascota>))!.ToList();
+            var mascotas = (listado.Value ?? ((listado.Result as OkObjectResult)?.Value as System.Collections.Generic.IEnumerable<MascotaPublicaDto>))!.ToList();
 
             var mascotaEnCatalogo = Assert.Single(mascotas);
             Assert.Equal("Rocky Jr", mascotaEnCatalogo.Name);
@@ -201,7 +201,7 @@ namespace AdoptMe.Api.Tests
             await context.SaveChangesAsync();
 
             var controller = CreateController(context, userId: 20, correo: "centro2@adoptme.pe", rol: "Centro");
-            var result = await controller.ActualizarMascota(1000, new Mascota { Name = "Intruso" });
+            var result = await controller.ActualizarMascota(1000, new ActualizarMascotaDto { Name = "Intruso" });
 
             var objectResult = Assert.IsType<ObjectResult>(result);
             Assert.Equal(StatusCodes.Status403Forbidden, objectResult.StatusCode);
@@ -242,7 +242,7 @@ namespace AdoptMe.Api.Tests
 
             var controller = CreateController(context, userId: 10, correo: "centro1@adoptme.pe", rol: "Centro");
 
-            var editResult = await controller.ActualizarMascota(1000, new Mascota { Name = "Bloqueado" });
+            var editResult = await controller.ActualizarMascota(1000, new ActualizarMascotaDto { Name = "Bloqueado" });
             var editStatus = Assert.IsType<ObjectResult>(editResult);
             Assert.Equal(StatusCodes.Status403Forbidden, editStatus.StatusCode);
 
@@ -272,7 +272,7 @@ namespace AdoptMe.Api.Tests
 
             var controller = CreateController(context, userId: 15, correo: "sincentro@adoptme.pe", rol: "Centro");
 
-            var editResult = await controller.ActualizarMascota(1001, new Mascota { Name = "Luna 2" });
+            var editResult = await controller.ActualizarMascota(1001, new ActualizarMascotaDto { Name = "Luna 2" });
             var editObj = Assert.IsType<ObjectResult>(editResult);
             Assert.Equal(StatusCodes.Status403Forbidden, editObj.StatusCode);
 
@@ -291,13 +291,8 @@ namespace AdoptMe.Api.Tests
 
             var fechaOriginal = (await context.Mascotas.FindAsync(1000))!.FechaCreacion;
             var controller = CreateController(context, userId: 10, correo: "centro1@adoptme.pe", rol: "Centro");
-            var payload = new Mascota
+            var payload = new ActualizarMascotaDto
             {
-                Id = 9999,
-                CentroId = 777,
-                CreadoPorCorreo = "atacante@adoptme.pe",
-                ImagePublicId = "hacked/public/id",
-                FechaCreacion = DateTime.UtcNow.AddYears(-10),
                 Name = "Rocky Seguro"
             };
 
@@ -325,9 +320,9 @@ namespace AdoptMe.Api.Tests
 
             var adminController = CreateController(context, userId: 1, correo: "admin@adoptme.pe", rol: "Administrador");
 
-            var editResult = await adminController.ActualizarMascota(1000, new Mascota { Name = "Editado por Admin" });
+            var editResult = await adminController.ActualizarMascota(1000, new ActualizarMascotaDto { Name = "Editado por Admin" });
             var okResult = Assert.IsType<OkObjectResult>(editResult);
-            Assert.Equal("Editado por Admin", Assert.IsType<Mascota>(okResult.Value).Name);
+            Assert.Equal("Editado por Admin", Assert.IsType<MascotaPublicaDto>(okResult.Value).Name);
 
             var deleteResult = await adminController.EliminarMascota(1000);
             Assert.IsType<NoContentResult>(deleteResult);
@@ -345,7 +340,7 @@ namespace AdoptMe.Api.Tests
 
             var controller = CreateController(context, userId: 50, correo: "adoptante@adoptme.pe", rol: "Adoptante");
 
-            var editResult = await controller.ActualizarMascota(1000, new Mascota { Name = "Hack" });
+            var editResult = await controller.ActualizarMascota(1000, new ActualizarMascotaDto { Name = "Hack" });
             Assert.Equal(StatusCodes.Status403Forbidden, Assert.IsType<ObjectResult>(editResult).StatusCode);
 
             var deleteResult = await controller.EliminarMascota(1000);
@@ -369,10 +364,10 @@ namespace AdoptMe.Api.Tests
             await context.SaveChangesAsync();
 
             var controller = CreateController(context, userId: 51, correo: "adop_dueno@adoptme.pe", rol: "Adoptante");
-            var result = await controller.ActualizarMascota(1002, new Mascota { Name = "Mishi Editado" });
+            var result = await controller.ActualizarMascota(1002, new ActualizarMascotaDto { Name = "Mishi Editado" });
 
             var ok = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal("Mishi Editado", Assert.IsType<Mascota>(ok.Value).Name);
+            Assert.Equal("Mishi Editado", Assert.IsType<MascotaPublicaDto>(ok.Value).Name);
         }
 
         // Escenario 11: PUT /api/Mascotas/{id}/imagen aplica exactamente la misma autorización del Centro
@@ -417,7 +412,7 @@ namespace AdoptMe.Api.Tests
             Assert.Contains("adoptme/mascotas/rocky", storage.ImagenesEliminadas);
 
             var listado = await controller.ObtenerMascotas();
-            var mascotas = listado.Value ?? ((listado.Result as OkObjectResult)?.Value as System.Collections.Generic.IEnumerable<Mascota>);
+            var mascotas = listado.Value ?? ((listado.Result as OkObjectResult)?.Value as System.Collections.Generic.IEnumerable<MascotaPublicaDto>);
             Assert.NotNull(mascotas);
             Assert.Empty(mascotas!);
         }
@@ -529,13 +524,13 @@ namespace AdoptMe.Api.Tests
 
             var controller = CreateController(context, userId: 10, correo: "centro1@adoptme.pe", rol: "Centro");
 
-            var notFoundEdit = await controller.ActualizarMascota(99999, new Mascota { Name = "No existe" });
+            var notFoundEdit = await controller.ActualizarMascota(99999, new ActualizarMascotaDto { Name = "No existe" });
             Assert.IsType<NotFoundObjectResult>(notFoundEdit);
 
             var notFoundDelete = await controller.EliminarMascota(99999);
             Assert.IsType<NotFoundObjectResult>(notFoundDelete);
 
-            var badCoords = await controller.ActualizarMascota(1000, new Mascota
+            var badCoords = await controller.ActualizarMascota(1000, new ActualizarMascotaDto
             {
                 Name = "Nombre que no debe guardarse",
                 Latitud = 123.45,

@@ -34,7 +34,8 @@ namespace AdoptMe.Api.Services
                 };
             }
 
-            bool esAdmin = string.Equals(rol, "Admin", StringComparison.OrdinalIgnoreCase);
+            bool esAdmin = string.Equals(rol, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(rol, "Administrador", StringComparison.OrdinalIgnoreCase);
             bool esCentro = string.Equals(rol, "Centro", StringComparison.OrdinalIgnoreCase);
 
             // Buscar usuario en base de datos

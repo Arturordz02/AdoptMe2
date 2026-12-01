@@ -186,7 +186,7 @@ namespace AdoptMe.Api.Tests
             await context.SaveChangesAsync();
 
             var controller = CreateController(context, email: "usuario@adoptme.com");
-            var datosActualizados = new Mascota
+            var datosActualizados = new ActualizarMascotaDto
             {
                 Latitud = -12.05,
                 Longitud = -77.04
@@ -216,7 +216,7 @@ namespace AdoptMe.Api.Tests
             await context.SaveChangesAsync();
 
             var controller = CreateController(context, email: "usuario@adoptme.com");
-            var datosIncompletos = new Mascota
+            var datosIncompletos = new ActualizarMascotaDto
             {
                 Latitud = -12.05,
                 Longitud = null

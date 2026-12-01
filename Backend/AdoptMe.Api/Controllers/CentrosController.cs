@@ -502,7 +502,18 @@ namespace AdoptMe.Api.Controllers
             };
 
             _context.CentrosApelaciones.Add(nuevaApelacion);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (EsViolacionUnicidad(ex))
+            {
+                _logger.LogWarning(ex, "Colisión concurrente al registrar apelación pendiente para Centro #{CentroId}.", centro.Id);
+                return Conflict(new
+                {
+                    mensaje = "El centro ya cuenta con una apelación pendiente en evaluación administrativa."
+                });
+            }
 
             _logger.LogInformation("Apelación #{ApelacionId} registrada exitosamente para Centro #{CentroId} ('{Nombre}').",
                 nuevaApelacion.Id, centro.Id, centro.Nombre);
@@ -518,6 +529,19 @@ namespace AdoptMe.Api.Controllers
                 MotivoSuspensionOriginal = centro.MotivoSuspension,
                 FechaSuspensionOriginal = centro.FechaSuspension
             });
+        }
+
+        private static bool EsViolacionUnicidad(DbUpdateException ex)
+        {
+            if (ex.InnerException is Npgsql.PostgresException pgEx && pgEx.SqlState == "23505")
+            {
+                return true;
+            }
+
+            string msg = ex.InnerException?.Message ?? ex.Message;
+            return msg.Contains("23505", StringComparison.OrdinalIgnoreCase) ||
+                   msg.Contains("duplicate key", StringComparison.OrdinalIgnoreCase) ||
+                   msg.Contains("unique constraint", StringComparison.OrdinalIgnoreCase);
         }
 
         // GET: api/centros/mi-centro/apelacion-pendiente

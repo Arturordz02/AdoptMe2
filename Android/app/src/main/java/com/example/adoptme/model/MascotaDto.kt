@@ -12,7 +12,7 @@ data class MascotaDto(
     val description: String = "",
     val imageUrl: String? = null,
     val imagePublicId: String? = null,
-    val creadoPorCorreo: String = "",
+    val creadoPorCorreo: String? = null,
     val fechaCreacion: String? = null,
     val latitud: Double? = null,
     val longitud: Double? = null,

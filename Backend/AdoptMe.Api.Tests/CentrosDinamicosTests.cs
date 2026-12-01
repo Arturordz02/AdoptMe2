@@ -1126,6 +1126,7 @@ namespace AdoptMe.Api.Tests
         public async Task Test29_MascotasHistoricas_CentroIdNull_SiguenConsultandoseNormalmente()
         {
             using var context = CreateInMemoryContext("masc_historicas_db");
+            context.Centros.Add(new Centro { Id = 55, Nombre = "Centro Activo", Estado = "Aprobado", Activo = true });
             context.Mascotas.Add(new Mascota { Id = 1, Name = "Historica 1", Species = "Perro", CentroId = null });
             context.Mascotas.Add(new Mascota { Id = 2, Name = "Historica 2", Species = "Gato", CentroId = null });
             context.Mascotas.Add(new Mascota { Id = 3, Name = "De Centro", Species = "Perro", CentroId = 55 });
@@ -1181,10 +1182,9 @@ namespace AdoptMe.Api.Tests
                 ControllerContext = CreateUserContext("dueno@adoptme.pe", "Centro", 88)
             };
 
-            var datosUpdate = new Mascota
+            var datosUpdate = new ActualizarMascotaDto
             {
-                Name = "Nombre Actualizado",
-                CentroId = 999 // Intento de alterar CentroId existente
+                Name = "Nombre Actualizado"
             };
 
             var result = await controller.ActualizarMascota(1, datosUpdate);

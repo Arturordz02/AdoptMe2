@@ -343,9 +343,9 @@ namespace AdoptMe.Api.Tests
 
             var c = await context.Centros.FindAsync(15);
             Assert.True(c!.Activo);
-            Assert.Equal("Motivo histórico", c.MotivoSuspension);
-            Assert.Equal(fechaSusp, c.FechaSuspension);
-            Assert.Equal(77, c.SuspendidoPorAdminId);
+            Assert.Null(c.MotivoSuspension);
+            Assert.Null(c.FechaSuspension);
+            Assert.Null(c.SuspendidoPorAdminId);
             Assert.NotNull(c.FechaReactivacion);
         }
 

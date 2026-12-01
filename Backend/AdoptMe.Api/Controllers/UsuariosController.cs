@@ -196,6 +196,14 @@ namespace AdoptMe.Api.Controllers
 
                 return StatusCode(201, resultado);
             }
+            catch (DbUpdateException ex) when (EsViolacionUnicidad(ex))
+            {
+                _logger?.LogWarning(ex, "Colisión concurrente de unicidad al registrar centro de adopción. Correo: {Correo}", correoNorm);
+                return Conflict(new
+                {
+                    mensaje = "Ya existe una cuenta o centro registrado con ese correo electrónico."
+                });
+            }
             catch (Exception ex)
             {
                 _logger?.LogError(ex, "Error al registrar transaccionalmente el centro de adopción. Correo: {Correo}", correoNorm);
@@ -204,6 +212,19 @@ namespace AdoptMe.Api.Controllers
                     mensaje = "Ocurrió un error interno al registrar el centro de adopción."
                 });
             }
+        }
+
+        private static bool EsViolacionUnicidad(DbUpdateException ex)
+        {
+            if (ex.InnerException is Npgsql.PostgresException pgEx && pgEx.SqlState == "23505")
+            {
+                return true;
+            }
+
+            string msg = ex.InnerException?.Message ?? ex.Message;
+            return msg.Contains("23505", StringComparison.OrdinalIgnoreCase) ||
+                   msg.Contains("duplicate key", StringComparison.OrdinalIgnoreCase) ||
+                   msg.Contains("unique constraint", StringComparison.OrdinalIgnoreCase);
         }
 
         [HttpPost("login")]

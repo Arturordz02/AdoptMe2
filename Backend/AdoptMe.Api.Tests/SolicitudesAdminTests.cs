@@ -78,7 +78,7 @@ namespace AdoptMe.Api.Tests
 
             var authAttr = (Microsoft.AspNetCore.Authorization.AuthorizeAttribute?)Attribute.GetCustomAttribute(method, typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute));
             Assert.NotNull(authAttr);
-            Assert.Equal("Admin", authAttr.Roles);
+            Assert.Equal("Admin,Administrador", authAttr.Roles);
         }
 
         [Fact]
@@ -89,7 +89,7 @@ namespace AdoptMe.Api.Tests
 
             var authAttr = (Microsoft.AspNetCore.Authorization.AuthorizeAttribute?)Attribute.GetCustomAttribute(method, typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute));
             Assert.NotNull(authAttr);
-            Assert.Equal("Admin", authAttr.Roles);
+            Assert.Equal("Admin,Administrador", authAttr.Roles);
         }
 
         [Fact]

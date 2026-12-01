@@ -77,24 +77,110 @@ namespace AdoptMe.Api.Controllers
             return null;
         }
 
-        // GET: api/Mascotas
-        // Obtener todas las mascotas
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Mascota>>> ObtenerMascotas()
+        private static readonly string[] EstadosMascotaPermitidos =
         {
-            return await _context.Mascotas
+            "Disponible",
+            "En proceso",
+            "Adoptado",
+            "Adoptada",
+            "No disponible"
+        };
+
+        private static string? NormalizarEstadoMascota(string? estado)
+        {
+            if (string.IsNullOrWhiteSpace(estado))
+            {
+                return null;
+            }
+
+            string limpio = estado.Trim();
+            foreach (var permitido in EstadosMascotaPermitidos)
+            {
+                if (string.Equals(limpio, permitido, StringComparison.OrdinalIgnoreCase))
+                {
+                    return permitido;
+                }
+            }
+
+            return null;
+        }
+
+        private static MascotaPublicaDto MapearMascotaPublica(Mascota m)
+        {
+            return new MascotaPublicaDto
+            {
+                Id = m.Id,
+                Name = m.Name,
+                Species = m.Species,
+                Breed = m.Breed,
+                Age = m.Age,
+                Gender = m.Gender,
+                Location = m.Location,
+                Status = m.Status,
+                Description = m.Description,
+                ImageUrl = m.ImageUrl,
+                Latitud = m.Latitud,
+                Longitud = m.Longitud,
+                CentroId = m.CentroId,
+                FechaCreacion = m.FechaCreacion
+            };
+        }
+
+        private async Task<IQueryable<Mascota>> ConstruirConsultaVisibleAsync()
+        {
+            var query = _context.Mascotas
                 .AsNoTracking()
-                .ToListAsync();
+                .Include(m => m.Centro)
+                .AsQueryable();
+
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                var rol = User.FindFirst(ClaimTypes.Role)?.Value
+                    ?? User.FindFirst("role")?.Value;
+
+                bool esAdmin = string.Equals(rol, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                               string.Equals(rol, "Administrador", StringComparison.OrdinalIgnoreCase);
+                if (esAdmin)
+                {
+                    return query;
+                }
+
+                if (string.Equals(rol, "Centro", StringComparison.OrdinalIgnoreCase))
+                {
+                    var auth = await _authService.ValidarCentroAutenticadoAsync(User);
+                    if (auth.EsValido && auth.Centro != null)
+                    {
+                        int centroPropioId = auth.Centro.Id;
+                        return query.Where(m =>
+                            m.CentroId == null ||
+                            m.CentroId == centroPropioId ||
+                            (m.Centro != null && m.Centro.Estado == "Aprobado" && m.Centro.Activo));
+                    }
+                }
+            }
+
+            return query.Where(m =>
+                m.CentroId == null ||
+                (m.Centro != null && m.Centro.Estado == "Aprobado" && m.Centro.Activo));
+        }
+
+        // GET: api/Mascotas
+        // Obtener todas las mascotas visibles según el rol autenticado usando DTO público seguro
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<MascotaPublicaDto>>> ObtenerMascotas()
+        {
+            var query = await ConstruirConsultaVisibleAsync();
+            var mascotas = await query.ToListAsync();
+            return mascotas.Select(MapearMascotaPublica).ToList();
         }
 
         // GET: api/Mascotas/1
-        // Obtener mascota por ID
+        // Obtener mascota por ID aplicando las mismas reglas de visibilidad y DTO seguro
         [HttpGet("{id:int}")]
-        public async Task<ActionResult<Mascota>> ObtenerPorId(int id)
+        public async Task<ActionResult<MascotaPublicaDto>> ObtenerPorId(int id)
         {
-            var mascota = await _context.Mascotas
-                .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var query = await ConstruirConsultaVisibleAsync();
+            var mascota = await query.FirstOrDefaultAsync(m => m.Id == id);
 
             if (mascota == null)
             {
@@ -104,7 +190,7 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
-            return mascota;
+            return MapearMascotaPublica(mascota);
         }
 
         // POST: api/Mascotas
@@ -428,13 +514,18 @@ namespace AdoptMe.Api.Controllers
         }
 
         // PUT: api/Mascotas/1
-        // Editar publicación o cambiar estado
+        // Editar publicación total o parcialmente (p. ej. solo Status desde Administración)
         [Authorize]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> ActualizarMascota(
             int id,
-            [FromBody] Mascota datos)
+            [FromBody] ActualizarMascotaDto datos)
         {
+            if (datos == null)
+            {
+                return BadRequest(new { mensaje = "Los datos de actualización son obligatorios." });
+            }
+
             var mascota = await _context.Mascotas.FindAsync(id);
 
             if (mascota == null)
@@ -454,6 +545,34 @@ namespace AdoptMe.Api.Controllers
                 return errorAuth;
             }
 
+            if (datos.Name != null && string.IsNullOrWhiteSpace(datos.Name))
+            {
+                return BadRequest(new { mensaje = "El nombre de la mascota no puede estar vacío." });
+            }
+
+            if (datos.Species != null && string.IsNullOrWhiteSpace(datos.Species))
+            {
+                return BadRequest(new { mensaje = "La especie de la mascota no puede estar vacía." });
+            }
+
+            if (datos.Location != null && string.IsNullOrWhiteSpace(datos.Location))
+            {
+                return BadRequest(new { mensaje = "La ubicación de la mascota no puede estar vacía." });
+            }
+
+            string? estadoNormalizado = null;
+            if (datos.Status != null)
+            {
+                estadoNormalizado = NormalizarEstadoMascota(datos.Status);
+                if (estadoNormalizado == null)
+                {
+                    return BadRequest(new
+                    {
+                        mensaje = "El estado de la mascota no es válido. Valores permitidos: Disponible, En proceso, Adoptado, Adoptada o No disponible."
+                    });
+                }
+            }
+
             if (datos.Latitud.HasValue || datos.Longitud.HasValue)
             {
                 var errorCoordenadas = ValidarCoordenadas(datos.Latitud, datos.Longitud);
@@ -463,11 +582,11 @@ namespace AdoptMe.Api.Controllers
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(datos.Name))
+            if (datos.Name != null)
             {
                 mascota.Name = datos.Name.Trim();
             }
-            if (!string.IsNullOrWhiteSpace(datos.Species))
+            if (datos.Species != null)
             {
                 mascota.Species = datos.Species.Trim();
             }
@@ -483,13 +602,13 @@ namespace AdoptMe.Api.Controllers
             {
                 mascota.Gender = datos.Gender.Trim();
             }
-            if (!string.IsNullOrWhiteSpace(datos.Location))
+            if (datos.Location != null)
             {
                 mascota.Location = datos.Location.Trim();
             }
-            if (!string.IsNullOrWhiteSpace(datos.Status))
+            if (estadoNormalizado != null)
             {
-                mascota.Status = datos.Status.Trim();
+                mascota.Status = estadoNormalizado;
             }
             if (datos.Description != null)
             {
@@ -497,7 +616,7 @@ namespace AdoptMe.Api.Controllers
             }
             if (datos.ImageUrl != null)
             {
-                mascota.ImageUrl = datos.ImageUrl;
+                mascota.ImageUrl = datos.ImageUrl.Trim();
             }
 
             // Actualización de coordenadas geográficas (ya validadas previamente)
@@ -525,7 +644,7 @@ namespace AdoptMe.Api.Controllers
                 throw;
             }
 
-            return Ok(mascota);
+            return Ok(MapearMascotaPublica(mascota));
         }
 
         // PUT: api/Mascotas/1/imagen

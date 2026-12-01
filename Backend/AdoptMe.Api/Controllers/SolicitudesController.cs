@@ -79,13 +79,40 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
-            var mascota = await _context.Mascotas.FindAsync(mascotaId);
+            var mascota = await _context.Mascotas
+                .Include(m => m.Centro)
+                .FirstOrDefaultAsync(m => m.Id == mascotaId);
             if (mascota == null)
             {
                 return NotFound(new
                 {
                     mensaje = "La mascota seleccionada no existe en el sistema."
                 });
+            }
+
+            if (mascota.CentroId.HasValue)
+            {
+                bool centroOperativo = mascota.Centro != null &&
+                                       string.Equals(mascota.Centro.Estado, "Aprobado", StringComparison.OrdinalIgnoreCase) &&
+                                       mascota.Centro.Activo;
+                if (!centroOperativo)
+                {
+                    return NotFound(new
+                    {
+                        mensaje = "La mascota seleccionada no está disponible en el catálogo."
+                    });
+                }
+
+                var centroDelSolicitante = await _context.Centros
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.UsuarioId == adoptanteId);
+                if (centroDelSolicitante != null && centroDelSolicitante.Id == mascota.CentroId.Value)
+                {
+                    return BadRequest(new
+                    {
+                        mensaje = "No puedes solicitar la adopción de una mascota publicada por tu propio centro."
+                    });
+                }
             }
 
             if (!string.Equals(mascota.Status?.Trim(), "Disponible", StringComparison.OrdinalIgnoreCase))
@@ -177,7 +204,7 @@ namespace AdoptMe.Api.Controllers
 
         // GET: api/Solicitudes/admin
         // Consultar todas las solicitudes registradas (exclusivo para Administrador)
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Administrador")]
         [HttpGet("admin")]
         public async Task<ActionResult<IEnumerable<SolicitudResponseDto>>> ObtenerTodasAdmin()
         {
@@ -211,7 +238,7 @@ namespace AdoptMe.Api.Controllers
 
         // PUT: api/Solicitudes/5/estado
         // Actualizar el estado de una solicitud (Aprobar, Poner en revisión, Rechazar)
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Administrador")]
         [HttpPut("{id:int}/estado")]
         public async Task<ActionResult<SolicitudResponseDto>> ActualizarEstado(
             int id,
@@ -599,7 +626,8 @@ namespace AdoptMe.Api.Controllers
             var rolAutenticado = User.FindFirst(ClaimTypes.Role)?.Value
                 ?? User.FindFirst("role")?.Value;
 
-            bool esAdmin = string.Equals(rolAutenticado, "Admin", StringComparison.OrdinalIgnoreCase);
+            bool esAdmin = string.Equals(rolAutenticado, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                           string.Equals(rolAutenticado, "Administrador", StringComparison.OrdinalIgnoreCase);
 
             var solicitud = await _context.Solicitudes
                 .Include(s => s.Mascota)
@@ -613,11 +641,26 @@ namespace AdoptMe.Api.Controllers
                 });
             }
 
-            bool esSolicitante = solicitud.AdoptanteId == usuarioId ||
-                string.Equals(solicitud.Email, correoAutenticado, StringComparison.OrdinalIgnoreCase);
+            bool esSolicitante = (usuarioId > 0 && solicitud.AdoptanteId == usuarioId) ||
+                (usuarioId <= 0 && !string.IsNullOrWhiteSpace(correoAutenticado) &&
+                 string.Equals(solicitud.Email, correoAutenticado, StringComparison.OrdinalIgnoreCase));
 
-            bool esPropietarioMascota = solicitud.Mascota != null &&
-                string.Equals(solicitud.Mascota.CreadoPorCorreo, correoAutenticado, StringComparison.OrdinalIgnoreCase);
+            bool esPropietarioMascota = false;
+            if (solicitud.Mascota != null)
+            {
+                if (string.Equals(rolAutenticado, "Centro", StringComparison.OrdinalIgnoreCase))
+                {
+                    var centroAuth = await _centroAuthService.ValidarCentroAutenticadoAsync(User);
+                    if (centroAuth.EsValido && centroAuth.Centro != null && solicitud.Mascota.CentroId is int mascotaCentroId)
+                    {
+                        esPropietarioMascota = mascotaCentroId == centroAuth.Centro.Id;
+                    }
+                }
+                else if (!solicitud.Mascota.CentroId.HasValue && !string.IsNullOrWhiteSpace(correoAutenticado))
+                {
+                    esPropietarioMascota = string.Equals(solicitud.Mascota.CreadoPorCorreo, correoAutenticado, StringComparison.OrdinalIgnoreCase);
+                }
+            }
 
             if (!esSolicitante && !esPropietarioMascota && !esAdmin)
             {

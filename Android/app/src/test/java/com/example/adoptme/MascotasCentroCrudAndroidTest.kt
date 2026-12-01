@@ -300,4 +300,39 @@ class MascotasCentroCrudAndroidTest {
             assertTrue("Contraste insuficiente en botón eliminar (dark=$darkMode): $contrasteBotonError", contrasteBotonError >= 3.0)
         }
     }
+
+    // Escenario 18 (A11): Android deserializa el DTO público sin creadoPorCorreo ni imagePublicId
+    @Test
+    fun test18_DeserializacionGsonSinCreadoPorCorreoNiImagePublicId() {
+        val jsonPublico = """
+            {
+              "id": 77,
+              "name": "Kiara",
+              "species": "Perro",
+              "breed": "Mestizo",
+              "age": "2 años",
+              "gender": "Hembra",
+              "location": "Surco, Lima",
+              "status": "Disponible",
+              "description": "Muy dócil",
+              "imageUrl": "https://res.cloudinary.com/demo/kiara.jpg",
+              "latitud": -12.14,
+              "longitud": -77.01,
+              "centroId": 100,
+              "fechaCreacion": "2026-12-01T10:00:00Z"
+            }
+        """.trimIndent()
+
+        val dto = com.google.gson.Gson().fromJson(jsonPublico, MascotaDto::class.java)
+        assertEquals(77, dto.id)
+        assertEquals("Kiara", dto.name)
+        assertEquals(100, dto.centroId)
+        assertEquals(null, dto.creadoPorCorreo)
+        assertEquals(null, dto.imagePublicId)
+
+        val pet = dto.toPet()
+        assertEquals("", pet.creadoPorCorreo)
+        assertEquals(null, pet.imagePublicId)
+        assertTrue(pet.esRemota)
+    }
 }
