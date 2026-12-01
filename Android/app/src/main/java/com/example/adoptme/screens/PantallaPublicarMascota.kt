@@ -1795,9 +1795,10 @@ fun PantallaPublicarMascota(
                                     status = "Disponible",
                                     description = descripcion.trim(),
                                     imageUrl = null,
-                                    creadoPorCorreo = correoActual,
+                                    creadoPorCorreo = null,
                                     latitud = latitudSeleccionada,
-                                    longitud = longitudSeleccionada
+                                    longitud = longitudSeleccionada,
+                                    centroId = null
                                 )
                                 RetrofitClient.mascotasApi.publicarMascota(dto)
                             }
@@ -1829,13 +1830,15 @@ fun PantallaPublicarMascota(
                                     } catch (_: Exception) {
                                         "Operación no autorizada: tu centro debe encontrarse Aprobado y Activo para publicar mascotas."
                                     }
-                                    try {
-                                        val respCentro = RetrofitClient.centrosApi.obtenerMiCentro()
-                                        if (respCentro.isSuccessful && respCentro.body() != null) {
-                                            val cDto = respCentro.body()!!
-                                            RetrofitClient.preferencias?.actualizarEstadoCentro(cDto.estado, cDto.activo)
-                                        }
-                                    } catch (_: Exception) {}
+                                    if (RetrofitClient.preferencias?.obtenerRolSesionActiva().equals("Centro", ignoreCase = true)) {
+                                        try {
+                                            val respCentro = RetrofitClient.centrosApi.obtenerMiCentro()
+                                            if (respCentro.isSuccessful && respCentro.body() != null) {
+                                                val cDto = respCentro.body()!!
+                                                RetrofitClient.preferencias?.actualizarEstadoCentro(cDto.estado, cDto.activo)
+                                            }
+                                        } catch (_: Exception) {}
+                                    }
                                 }
                                 413 -> mensajeGeneralError = "La imagen supera el tamaño máximo permitido por el servidor (2 MB)."
                                 502, 504 -> mensajeGeneralError = "El servidor está iniciando. Intenta nuevamente en unos segundos."

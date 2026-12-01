@@ -193,6 +193,67 @@ namespace AdoptMe.Api.Controllers
             return MapearMascotaPublica(mascota);
         }
 
+        // GET: api/Mascotas/mis-publicaciones
+        // Obtener únicamente las publicaciones propias del usuario autenticado usando DTO público seguro
+        [Authorize]
+        [HttpGet("mis-publicaciones")]
+        public async Task<ActionResult<IEnumerable<MascotaPublicaDto>>> ObtenerMisPublicaciones()
+        {
+            var correoAutenticado = User.FindFirst(ClaimTypes.Email)?.Value
+                ?? User.FindFirst("email")?.Value;
+            var rolAutenticado = User.FindFirst(ClaimTypes.Role)?.Value
+                ?? User.FindFirst("role")?.Value;
+
+            if (string.IsNullOrWhiteSpace(correoAutenticado))
+            {
+                return Unauthorized(new
+                {
+                    mensaje = "No se pudo identificar al usuario autenticado a partir del token."
+                });
+            }
+
+            string correoNorm = correoAutenticado.Trim().ToLowerInvariant();
+            IQueryable<Mascota> query = _context.Mascotas.AsNoTracking();
+
+            if (string.Equals(rolAutenticado, "Centro", StringComparison.OrdinalIgnoreCase))
+            {
+                var auth = await _authService.ValidarCentroAutenticadoAsync(User);
+                if (!auth.EsValido)
+                {
+                    return StatusCode(auth.CodigoError ?? 401, new { mensaje = auth.MensajeError });
+                }
+
+                if (auth.Centro == null)
+                {
+                    return new List<MascotaPublicaDto>();
+                }
+
+                int centroId = auth.Centro.Id;
+                query = query.Where(m => m.CentroId == centroId);
+            }
+            else if (string.Equals(rolAutenticado, "Adoptante", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(rolAutenticado, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(rolAutenticado, "Administrador", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(m =>
+                    m.CentroId == null &&
+                    m.CreadoPorCorreo.ToLower() == correoNorm);
+            }
+            else
+            {
+                return StatusCode(403, new
+                {
+                    mensaje = "No tienes autorización para consultar publicaciones."
+                });
+            }
+
+            var mascotas = await query
+                .OrderByDescending(m => m.FechaCreacion)
+                .ToListAsync();
+
+            return mascotas.Select(MapearMascotaPublica).ToList();
+        }
+
         // POST: api/Mascotas
         // Publicar nueva mascota mediante JSON tradicional (compatibilidad hacia atrás)
         [Authorize]
@@ -253,10 +314,31 @@ namespace AdoptMe.Api.Controllers
                     }
                 }
             }
-            else
+            else if (string.Equals(rolAutenticado, "Adoptante", StringComparison.OrdinalIgnoreCase))
             {
                 // Adoptante: sanitización obligatoria hacia null
                 centroIdAsignado = null;
+            }
+            else
+            {
+                return StatusCode(403, new
+                {
+                    mensaje = "No tienes autorización para publicar mascotas."
+                });
+            }
+
+            string estadoAsignado = "Disponible";
+            if (!string.IsNullOrWhiteSpace(mascota.Status))
+            {
+                var estadoNormalizado = NormalizarEstadoMascota(mascota.Status);
+                if (estadoNormalizado == null)
+                {
+                    return BadRequest(new
+                    {
+                        mensaje = "El estado de la mascota no es válido. Valores permitidos: Disponible, En proceso, Adoptado, Adoptada o No disponible."
+                    });
+                }
+                estadoAsignado = estadoNormalizado;
             }
 
             mascota.Id = 0;
@@ -266,7 +348,7 @@ namespace AdoptMe.Api.Controllers
             mascota.Age = mascota.Age?.Trim() ?? string.Empty;
             mascota.Gender = mascota.Gender?.Trim() ?? string.Empty;
             mascota.Location = string.IsNullOrWhiteSpace(mascota.Location) ? "Lima" : mascota.Location.Trim();
-            mascota.Status = string.IsNullOrWhiteSpace(mascota.Status) ? "Disponible" : mascota.Status.Trim();
+            mascota.Status = estadoAsignado;
             mascota.Description = mascota.Description?.Trim() ?? string.Empty;
             mascota.FechaCreacion = DateTime.UtcNow;
             mascota.CreadoPorCorreo = correoAutenticado.Trim().ToLowerInvariant();
@@ -345,10 +427,31 @@ namespace AdoptMe.Api.Controllers
                     }
                 }
             }
-            else
+            else if (string.Equals(rolAutenticado, "Adoptante", StringComparison.OrdinalIgnoreCase))
             {
                 // Adoptante: sanitización obligatoria hacia null
                 centroIdAsignado = null;
+            }
+            else
+            {
+                return StatusCode(403, new
+                {
+                    mensaje = "No tienes autorización para publicar mascotas."
+                });
+            }
+
+            string estadoAsignado = "Disponible";
+            if (!string.IsNullOrWhiteSpace(dto.Status))
+            {
+                var estadoNormalizado = NormalizarEstadoMascota(dto.Status);
+                if (estadoNormalizado == null)
+                {
+                    return BadRequest(new
+                    {
+                        mensaje = "El estado de la mascota no es válido. Valores permitidos: Disponible, En proceso, Adoptado, Adoptada o No disponible."
+                    });
+                }
+                estadoAsignado = estadoNormalizado;
             }
 
             ImageUploadResult? uploadResult = null;
@@ -393,7 +496,7 @@ namespace AdoptMe.Api.Controllers
                 Age = dto.Age?.Trim() ?? string.Empty,
                 Gender = dto.ObtenerGenero(),
                 Location = string.IsNullOrWhiteSpace(dto.Location) ? "Lima" : dto.Location.Trim(),
-                Status = string.IsNullOrWhiteSpace(dto.Status) ? "Disponible" : dto.Status.Trim(),
+                Status = estadoAsignado,
                 Description = dto.Description?.Trim() ?? string.Empty,
                 ImageUrl = uploadResult?.SecureUrl,
                 ImagePublicId = uploadResult?.PublicId,

@@ -1328,7 +1328,7 @@ class MainActivity : ComponentActivity() {
                                 val idCentroReal = idCentroActivo ?: idCentroSeleccionado
                                 val esSuspendido = !centroActivoFlag || estadoCentroActivo.equals("Suspendido", ignoreCase = true)
                                 val mascotasDelCentro = mascotas.filter {
-                                    it.centroId == idCentroReal || (it.creadoPorCorreo.isNotBlank() && it.creadoPorCorreo.equals(correoSesionActiva, ignoreCase = true))
+                                    it.centroId != null && it.centroId == idCentroReal
                                 }
                                 MisPublicacionesScreen(
                                     publicaciones = mascotasDelCentro,
@@ -1343,7 +1343,7 @@ class MainActivity : ComponentActivity() {
                             } else if (mostrarSolicitudesCentro) {
                                 val idCentroReal = idCentroActivo ?: idCentroSeleccionado
                                 val mascotasDelCentro = mascotas.filter {
-                                    it.centroId == idCentroReal || (it.creadoPorCorreo.isNotBlank() && it.creadoPorCorreo.equals(correoSesionActiva, ignoreCase = true))
+                                    it.centroId != null && it.centroId == idCentroReal
                                 }
                                 SolicitudesCentroScreen(
                                     solicitudes = solicitudesAdopcion,

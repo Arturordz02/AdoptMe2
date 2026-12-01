@@ -22,6 +22,7 @@ import com.example.adoptme.datastore.CatalogoDataStore
 import com.example.adoptme.entity.MascotaVisitadaEntity
 import com.example.adoptme.mapper.toCrearSolicitudDto
 import com.example.adoptme.mapper.toDto
+import com.example.adoptme.mapper.toPet
 import com.example.adoptme.model.toCentroAdopcion
 import com.example.adoptme.model.AdoptionRequest
 import com.example.adoptme.model.MensajeChat
@@ -42,9 +43,30 @@ import kotlinx.coroutines.launch
  * y las pestañas: inicio, favoritos, centros, publicar, chat, avisos y perfil.
  */
 fun puedeGestionarPublicacionesPorRol(rolUsuario: String?): Boolean {
-    return rolUsuario.equals("Centro", ignoreCase = true) ||
+    return rolUsuario.equals("Adoptante", ignoreCase = true) ||
+        rolUsuario.equals("Centro", ignoreCase = true) ||
         rolUsuario.equals("Admin", ignoreCase = true) ||
         rolUsuario.equals("Administrador", ignoreCase = true)
+}
+
+fun filtrarMisPublicacionesPorRol(
+    listaRemota: List<Pet>,
+    rolUsuario: String?,
+    centroId: Int? = null
+): List<Pet> {
+    return when {
+        rolUsuario.equals("Centro", ignoreCase = true) -> {
+            if (centroId != null && centroId > 0) {
+                listaRemota.filter { it.centroId == centroId }
+            } else {
+                listaRemota.filter { it.centroId != null }
+            }
+        }
+        rolUsuario.equals("Adoptante", ignoreCase = true) -> {
+            listaRemota.filter { it.centroId == null }
+        }
+        else -> listaRemota
+    }
 }
 
 fun alternarFavoritoPersistente(
@@ -136,9 +158,38 @@ fun PantallaPrincipalAdoptante(
     var mostrarPantallaExito by remember { mutableStateOf(false) }
     var mostrarMisPublicaciones by remember { mutableStateOf(false) }
     var mostrarPreferencias by remember { mutableStateOf(false) }
+    val misPublicacionesRemotas = remember { androidx.compose.runtime.mutableStateListOf<Pet>() }
+    val procesandoPublicacionIds = remember { androidx.compose.runtime.mutableStateListOf<Int>() }
     val contexto = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val dataStore = catalogoDataStore ?: remember { CatalogoDataStore.obtenerInstancia(contexto) }
+
+    val recargarMisPublicacionesRemotas: suspend () -> Boolean = {
+        if (correoUsuarioActivo.isBlank()) {
+            false
+        } else {
+            try {
+                val resp = RetrofitClient.mascotasApi.obtenerMisPublicaciones()
+                if (resp.isSuccessful && resp.body() != null) {
+                    val rolActual = usuarioActualSesion?.rol ?: "Adoptante"
+                    val filtradas = filtrarMisPublicacionesPorRol(
+                        listaRemota = resp.body()!!.map { it.toPet() },
+                        rolUsuario = rolActual
+                    )
+                    misPublicacionesRemotas.clear()
+                    misPublicacionesRemotas.addAll(filtradas)
+                    true
+                } else {
+                    if (resp.code() == 401) {
+                        RetrofitClient.onSesionExpirada401?.invoke()
+                    }
+                    false
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
 
     var centrosPublicos by remember { mutableStateOf<List<com.example.adoptme.model.CentroAdopcion>>(emptyList()) }
 
@@ -526,8 +577,38 @@ fun PantallaPrincipalAdoptante(
                         }
 
                         "publish" -> {
-                            LaunchedEffect(Unit) {
-                                pantallaSeleccionada = "home"
+                            val rolActual = usuarioActualSesion?.rol ?: "Adoptante"
+                            if (correoUsuarioActivo.isBlank() || !puedeGestionarPublicacionesPorRol(rolActual)) {
+                                LaunchedEffect(Unit) {
+                                    pantallaSeleccionada = "home"
+                                }
+                            } else {
+                                PantallaPublicarMascota(
+                                    correoActual = correoUsuarioActivo,
+                                    publicar = { nuevaMascota ->
+                                        if (mascotas.none { it.id == nuevaMascota.id && it.esRemota == nuevaMascota.esRemota }) {
+                                            mascotas.add(0, nuevaMascota)
+                                        }
+                                        if (misPublicacionesRemotas.none { it.id == nuevaMascota.id }) {
+                                            misPublicacionesRemotas.add(0, nuevaMascota)
+                                        }
+                                        val notifPub = NotificationItem(
+                                            title = "Mascota publicada",
+                                            message = "${nuevaMascota.name} fue publicada correctamente y ya está disponible para adopción."
+                                        )
+                                        notificaciones.add(0, notifPub)
+                                        almacenamientoApp.guardarNotificaciones(correoUsuarioActivo, notificaciones)
+                                        Toast.makeText(contexto, "Mascota publicada correctamente.", Toast.LENGTH_SHORT).show()
+                                        coroutineScope.launch {
+                                            onActualizarCatalogo()
+                                            recargarMisPublicacionesRemotas()
+                                        }
+                                        pantallaSeleccionada = "home"
+                                    },
+                                    volver = {
+                                        pantallaSeleccionada = "profile"
+                                    }
+                                )
                             }
                         }
 
@@ -686,10 +767,13 @@ fun PantallaPrincipalAdoptante(
                                     )
                                 }
 
-                                mostrarMisPublicaciones && puedeGestionarPublicacionesPorRol(usuarioActualSesion?.rol) -> {
+                                mostrarMisPublicaciones && correoUsuarioActivo.isNotBlank() && puedeGestionarPublicacionesPorRol(usuarioActualSesion?.rol ?: "Adoptante") -> {
+                                    LaunchedEffect(mostrarMisPublicaciones, correoUsuarioActivo) {
+                                        recargarMisPublicacionesRemotas()
+                                    }
                                     MisPublicacionesScreen(
-                                        publicaciones = mascotasPublicadas,
-                                        correoActual = correoUsuarioActivo,
+                                        publicaciones = misPublicacionesRemotas,
+                                        correoActual = "",
                                         volver = {
                                             mostrarMisPublicaciones = false
                                         },
@@ -809,24 +893,114 @@ fun PantallaPrincipalAdoptante(
                                                 Toast.makeText(contexto, "Publicación local actualizada.", Toast.LENGTH_SHORT).show()
                                                 onResultado(true)
                                             }
+                                        },
+                                        editarRemoto = { mascotaEditada, onResultado ->
+                                            if (mascotaEditada.id <= 0 || !mascotaEditada.esRemota) {
+                                                onResultado(false, "La publicación no está sincronizada con el servidor.")
+                                            } else if (procesandoPublicacionIds.contains(mascotaEditada.id)) {
+                                                onResultado(false, "Operación en curso, espera un momento.")
+                                            } else {
+                                                procesandoPublicacionIds.add(mascotaEditada.id)
+                                                coroutineScope.launch {
+                                                    try {
+                                                        val resp = RetrofitClient.mascotasApi.actualizarMascota(
+                                                            mascotaEditada.id,
+                                                            mascotaEditada.toDto()
+                                                        )
+                                                        if (resp.isSuccessful) {
+                                                            val finalPet = resp.body()?.toPet() ?: mascotaEditada
+                                                            val idxMis = misPublicacionesRemotas.indexOfFirst { it.id == finalPet.id }
+                                                            if (idxMis != -1) misPublicacionesRemotas[idxMis] = finalPet
+                                                            val idxCat = mascotas.indexOfFirst { it.id == finalPet.id && it.esRemota }
+                                                            if (idxCat != -1) mascotas[idxCat] = finalPet
+                                                            val idxFav = mascotasFavoritas.indexOfFirst { it.id == finalPet.id && it.esRemota }
+                                                            if (idxFav != -1) mascotasFavoritas[idxFav] = finalPet
+                                                            if (mascotaSeleccionada?.id == finalPet.id && mascotaSeleccionada?.esRemota == true) {
+                                                                cambiarMascotaSeleccionada(finalPet)
+                                                            }
+                                                            onActualizarCatalogo()
+                                                            Toast.makeText(contexto, "Publicación actualizada correctamente.", Toast.LENGTH_SHORT).show()
+                                                            onResultado(true, null)
+                                                        } else {
+                                                            if (resp.code() == 401) {
+                                                                RetrofitClient.onSesionExpirada401?.invoke()
+                                                            }
+                                                            onResultado(false, resolverMensajeErrorEdicionMascota(resp.code()))
+                                                        }
+                                                    } catch (_: Exception) {
+                                                        onResultado(false, "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.")
+                                                    } finally {
+                                                        procesandoPublicacionIds.remove(mascotaEditada.id)
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        eliminarRemoto = { mascota, onResultado ->
+                                            if (mascota.id <= 0 || !mascota.esRemota) {
+                                                onResultado(false, "La publicación no está sincronizada con el servidor.")
+                                            } else if (procesandoPublicacionIds.contains(mascota.id)) {
+                                                onResultado(false, "Operación en curso, espera un momento.")
+                                            } else {
+                                                procesandoPublicacionIds.add(mascota.id)
+                                                coroutineScope.launch {
+                                                    try {
+                                                        val resp = RetrofitClient.mascotasApi.eliminarMascota(mascota.id)
+                                                        if (resp.isSuccessful) {
+                                                            misPublicacionesRemotas.removeAll { it.id == mascota.id }
+                                                            mascotas.removeAll { it.id == mascota.id && it.esRemota }
+                                                            mascotasPublicadas.removeAll { it.id == mascota.id && it.esRemota }
+                                                            mascotasFavoritas.removeAll { it.id == mascota.id && it.esRemota }
+                                                            if (mascotaSeleccionada?.id == mascota.id && mascotaSeleccionada?.esRemota == true) {
+                                                                cambiarMascotaSeleccionada(null)
+                                                            }
+                                                            almacenamientoApp.guardarFavoritosClaves(
+                                                                correoUsuarioActivo,
+                                                                mascotasFavoritas.map { it.claveCompose }
+                                                            )
+                                                            almacenamientoApp.guardarFavoritos(
+                                                                correoUsuarioActivo,
+                                                                mascotasFavoritas.map { it.id }
+                                                            )
+                                                            onActualizarCatalogo()
+                                                            Toast.makeText(contexto, "Publicación eliminada correctamente.", Toast.LENGTH_SHORT).show()
+                                                            onResultado(true, null)
+                                                        } else {
+                                                            if (resp.code() == 401) {
+                                                                RetrofitClient.onSesionExpirada401?.invoke()
+                                                            }
+                                                            onResultado(false, resolverMensajeErrorEliminacionMascota(resp.code()))
+                                                        }
+                                                    } catch (_: Exception) {
+                                                        onResultado(false, "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.")
+                                                    } finally {
+                                                        procesandoPublicacionIds.remove(mascota.id)
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        onActualizar = {
+                                            val okMis = recargarMisPublicacionesRemotas()
+                                            val okCat = onActualizarCatalogo()
+                                            okMis || okCat
                                         }
                                     )
                                 }
 
                                 else -> {
-                                    LaunchedEffect(mostrarMisPublicaciones) {
-                                        if (mostrarMisPublicaciones) {
-                                            mostrarMisPublicaciones = false
-                                        }
-                                    }
+                                    val rolEfectivo = usuarioActualSesion?.rol ?: "Adoptante"
+                                    val permitirPub = correoUsuarioActivo.isNotBlank() && puedeGestionarPublicacionesPorRol(rolEfectivo)
                                     PantallaPerfil(
                                         solicitudes = solicitudesAdopcion.filter {
                                             normalizarCorreoUsuario(it.email) == normalizarCorreoUsuario(correoUsuarioActivo)
                                         },
                                         usuarioActual = usuarioActualSesion,
-                                        abrirPublicaciones = {},
-                                        publicarMascota = {},
-                                        permitirPublicaciones = false,
+                                        abrirPublicaciones = {
+                                            if (permitirPub) mostrarMisPublicaciones = true
+                                        },
+                                        publicarMascota = {
+                                            if (permitirPub) pantallaSeleccionada = "publish"
+                                        },
+                                        permitirPublicaciones = permitirPub,
                                         abrirConsumoResponsable = {
                                             pantallaPreviaConsumo = "profile"
                                             pantallaSeleccionada = "consumo_responsable"

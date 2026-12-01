@@ -149,9 +149,10 @@ class SeguridadRolesPersistenciaA12Test {
 
     @Test
     fun h08_visibilidadPublicaciones_bloqueadaParaAdoptanteYPermitidaParaCentroYAdmin() {
-        assertFalse(puedeGestionarPublicacionesPorRol("Adoptante"))
+        assertTrue(puedeGestionarPublicacionesPorRol("Adoptante"))
         assertFalse(puedeGestionarPublicacionesPorRol(null))
         assertFalse(puedeGestionarPublicacionesPorRol(""))
+        assertFalse(puedeGestionarPublicacionesPorRol("Invitado"))
         assertTrue(puedeGestionarPublicacionesPorRol("Centro"))
         assertTrue(puedeGestionarPublicacionesPorRol("Admin"))
         assertTrue(puedeGestionarPublicacionesPorRol("Administrador"))

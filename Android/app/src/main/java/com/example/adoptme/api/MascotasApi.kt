@@ -19,6 +19,10 @@ interface MascotasApi {
     @GET("api/Mascotas")
     suspend fun obtenerMascotas(): List<MascotaDto>
 
+    // Obtener publicaciones propias del usuario autenticado (Adoptante o Centro)
+    @GET("api/Mascotas/mis-publicaciones")
+    suspend fun obtenerMisPublicaciones(): Response<List<MascotaDto>>
+
     // Obtener una mascota por su ID
     @GET("api/Mascotas/{id}")
     suspend fun obtenerMascotaPorId(
