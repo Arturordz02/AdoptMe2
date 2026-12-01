@@ -1,10 +1,12 @@
 package com.example.adoptme
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import com.example.adoptme.preferences.Preferencias
 import com.example.adoptme.ui.theme.calcularRatioContraste
 import com.example.adoptme.ui.theme.obtenerEsquemaColores
 import com.example.adoptme.ui.theme.resolverPaletaCampoTexto
+import com.example.adoptme.ui.theme.resolverPaletaEstadoVacio
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -126,5 +128,40 @@ class AdoptMeFieldColorsTest {
         assertEquals(verde.focusedBorderColor, verde.cursorColor)
         assertEquals(azul.focusedBorderColor, azul.cursorColor)
         assertEquals(morado.focusedBorderColor, morado.cursorColor)
+    }
+
+    @Test
+    fun estadoVacioCatalogo_enModoOscuroNoUsaFondoBlancoYConservaContraste() {
+        listOf(false, true).forEach { usarOscuro ->
+            coloresPrincipales.forEach { color ->
+                val esquema = obtenerEsquemaColores(usarOscuro = usarOscuro, colorPrincipal = color)
+                val paleta = resolverPaletaEstadoVacio(esquema)
+
+                if (usarOscuro) {
+                    assertNotEquals(
+                        "El estado vacío en modo oscuro ($color) no debe usar fondo blanco fijo",
+                        Color.White,
+                        paleta.containerColor
+                    )
+                }
+
+                val contrasteTitulo = calcularRatioContraste(paleta.titleColor, paleta.containerColor)
+                val contrasteIcono = calcularRatioContraste(paleta.iconTint, paleta.containerColor)
+                val contrasteBoton = calcularRatioContraste(paleta.buttonContentColor, paleta.buttonContainerColor)
+
+                assertTrue(
+                    "Contraste insuficiente en título de estado vacío (oscuro=$usarOscuro, color=$color): $contrasteTitulo",
+                    contrasteTitulo >= 4.5
+                )
+                assertTrue(
+                    "Contraste insuficiente en icono de estado vacío (oscuro=$usarOscuro, color=$color): $contrasteIcono",
+                    contrasteIcono >= 3.0
+                )
+                assertTrue(
+                    "Contraste insuficiente en botón de estado vacío (oscuro=$usarOscuro, color=$color): $contrasteBoton",
+                    contrasteBoton >= 3.0
+                )
+            }
+        }
     }
 }

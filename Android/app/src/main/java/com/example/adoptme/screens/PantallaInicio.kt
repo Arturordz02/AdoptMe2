@@ -65,6 +65,7 @@ import com.example.adoptme.location.LocationHelper
 import com.example.adoptme.mapper.toPet
 import com.example.adoptme.model.Pet
 import com.example.adoptme.ui.theme.adoptMeOutlinedTextFieldColors
+import com.example.adoptme.ui.theme.resolverPaletaEstadoVacio
 import com.example.adoptme.utils.HaversineUtil
 import android.Manifest
 import android.location.Location
@@ -1351,11 +1352,12 @@ fun PantallaInicio(
                 }
             } else if (mascotas.isEmpty()) {
                 item {
+                    val paletaVacio = resolverPaletaEstadoVacio(MaterialTheme.colorScheme)
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        colors = CardDefaults.cardColors(containerColor = paletaVacio.containerColor),
+                        border = BorderStroke(1.dp, paletaVacio.borderColor),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(
@@ -1366,14 +1368,14 @@ fun PantallaInicio(
                                 painter = painterResource(id = R.drawable.ic_search),
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = paletaVacio.iconTint
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = "No hay mascotas disponibles en el catálogo en este momento.",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = paletaVacio.titleColor,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -1381,11 +1383,12 @@ fun PantallaInicio(
                 }
             } else if (mascotasFiltradas.isEmpty()) {
                 item {
+                    val paletaVacio = resolverPaletaEstadoVacio(MaterialTheme.colorScheme)
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        colors = CardDefaults.cardColors(containerColor = paletaVacio.containerColor),
+                        border = BorderStroke(1.dp, paletaVacio.borderColor),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(
@@ -1396,14 +1399,14 @@ fun PantallaInicio(
                                 painter = painterResource(id = R.drawable.ic_search),
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = paletaVacio.iconTint
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = "No se encontraron mascotas con estos criterios",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = paletaVacio.titleColor,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(bottom = 16.dp)
                             )
@@ -1412,8 +1415,8 @@ fun PantallaInicio(
                                 onClick = { reiniciarFiltros() },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = Color.White
+                                    containerColor = paletaVacio.buttonContainerColor,
+                                    contentColor = paletaVacio.buttonContentColor
                                 )
                             ) {
                                 Text(text = "Restablecer filtros", fontWeight = FontWeight.Bold)

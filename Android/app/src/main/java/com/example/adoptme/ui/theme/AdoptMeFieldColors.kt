@@ -136,3 +136,31 @@ fun adoptMeOutlinedTextFieldColors(): TextFieldColors {
         errorBorderColor = paleta.errorBorderColor
     )
 }
+
+/**
+ * Paleta semántica para tarjetas de estado vacío del catálogo en tema claro y oscuro.
+ */
+data class PaletaEstadoVacio(
+    val containerColor: Color,
+    val borderColor: Color,
+    val iconTint: Color,
+    val titleColor: Color,
+    val buttonContainerColor: Color,
+    val buttonContentColor: Color
+)
+
+/**
+ * Resuelve los colores semánticos del estado vacío a partir del [ColorScheme] activo.
+ */
+fun resolverPaletaEstadoVacio(colorScheme: ColorScheme): PaletaEstadoVacio {
+    // AdoptMeGreen (#2FA88A) con texto blanco tiene contraste ~2.97:1; AdoptTealDark (#1D7A6B) supera 5.1:1
+    val botonFondo = if (colorScheme.primary == AdoptMeGreen) AdoptTealDark else colorScheme.primary
+    return PaletaEstadoVacio(
+        containerColor = colorScheme.surface,
+        borderColor = colorScheme.outline,
+        iconTint = colorScheme.onSurfaceVariant,
+        titleColor = colorScheme.onSurface,
+        buttonContainerColor = botonFondo,
+        buttonContentColor = colorScheme.onPrimary
+    )
+}
